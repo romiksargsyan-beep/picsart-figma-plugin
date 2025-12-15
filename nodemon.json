@@ -1,0 +1,19 @@
+{
+  "watch": [
+    "src/**/*",
+    "constants/**/*",
+    "controllers/**/*",
+    "services/**/*",
+    "routes/**/*"
+  ],
+  "ext": "ts,tsx,scss,css,js,jsx",
+  "ignore": [
+    "node_modules/**/*",
+    "dist/**/*",
+    ".git/**/*"
+  ],
+  "exec": "npm run build",
+  "delay": 500
+}
+
+

@@ -1,0 +1,723 @@
+@use "@styles/variables" as *;
+@use "@styles/colors" as *;
+
+.figma-light, .figma-dark {
+  .guide-window {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+
+    .guide-window-content {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .guide-layout {
+      display: flex;
+      align-items: stretch;
+      gap: 24px;
+      padding: 20px;
+      height: calc(100% - 60px);
+      
+      .guide-left {
+          width: 30%;
+          padding: 20px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          border-radius: 16px;
+          max-height: 611px;
+          height: 100%;
+
+          .guide-content-scrollable {
+            flex: 1;
+            overflow-y: auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-right: 4px;
+            
+            &::-webkit-scrollbar {
+              width: 4px;
+            }
+            
+            &::-webkit-scrollbar-track {
+              background: transparent;
+            }
+            
+            &::-webkit-scrollbar-thumb {
+              background: #E0E0E0;
+              border-radius: 2px;
+            }
+          }
+
+          .guide-top-part{
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            .guide-progress-indicator {
+              width: 100%;
+              display: flex;
+              gap: 8px;
+              margin-bottom: 8px;
+  
+              .progress-segment {
+                flex: 1;
+                height: 4px;
+                background: #E0E0E0;
+                border-radius: 2px;
+                transition: background 0.3s ease;
+  
+                &.active {
+                  background: #5A00EE;
+                }
+              }
+            }
+  
+  
+            .guide-subtitle {
+              font-family: 'Inter';
+              font-style: normal;
+              font-weight: 700;
+              font-size: 20px;
+              line-height: 24px;
+            }
+  
+            .guide-items {
+              display: flex;
+              flex-direction: column;
+              gap: 12px;
+              width: 100%;
+  
+              .guide-item {
+                display: flex;
+                gap: 12px;
+  
+                &.no-number {
+                  .item-content {
+                    padding-top: 0;
+                    
+                    .item-title {
+                      font-weight: 400;
+                      line-height: 22px;
+                    }
+                  }
+                }
+  
+                .item-number {
+                  width: 32px;
+                  height: 32px;
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-family: 'Inter';
+                  font-size: 14px;
+                  font-weight: 600;
+                  flex-shrink: 0;
+                }
+  
+                .item-content {
+                  flex: 1;
+                  padding-top: 4px;
+  
+                  .item-title {
+                    font-family: 'Inter';
+                    font-size: 14px;
+                    font-weight: 600;
+                    line-height: 20px;
+                    margin-bottom: 4px;
+
+                    strong {
+                      font-weight: 700;
+                    }
+
+                    u {
+                      text-decoration: underline;
+                    }
+                  }
+  
+                  .item-description {
+                    font-family: 'Inter';
+                    font-size: 12px;
+                    line-height: 18px;
+                    color: #666666;
+
+                    strong {
+                      font-weight: 600;
+                    }
+
+                    u {
+                      text-decoration: underline;
+                    }
+                  }
+                }
+              }
+            }
+  
+            .guide-info-box {
+              display: flex;
+              flex-direction: column;
+              align-items: flex-start;
+              padding: 16px;
+              gap: 12px;
+              margin: 0 auto;
+              width: 292px;
+              border-radius: 12px;
+
+
+              .info-box-title {
+                font-family: 'Inter';
+                font-size: 13px;
+                font-weight: 600;
+                margin-bottom: 6px;
+              }
+  
+              .info-box-description {
+                font-family: 'Inter';
+                font-size: 12px;
+                line-height: 28px;
+                white-space: pre-line;
+              }
+
+              .info-box-items {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+
+                .info-box-item {
+                  display: flex;
+                  align-items: flex-start;
+                  gap: 8px;
+
+                  .item-icon {
+                    font-size: 16px;
+                    flex-shrink: 0;
+                    line-height: 25px;
+                  }
+
+                  .item-text {
+                    font-family: 'Inter';
+                    font-size: 11px;
+                    line-height: 16px;
+
+                    strong {
+                      font-weight: 600;
+                    }
+                  }
+                }
+              }
+              .guide-link-item {
+                padding: 0px 12px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-family: 'Inter';
+                font-size: 12px;
+                font-weight: 500;
+                text-decoration: none;
+                transition: all 0.2s ease;
+                .guide-link-text{
+                  font-family: 'Inter';
+                  font-style: normal;
+                  font-weight: 500;
+                  font-size: 13px;
+                  text-decoration: underline;
+
+                }
+                svg {
+                  width: 16px;
+                  height: 16px;
+                }
+              }
+            }
+  
+            .guide-links {
+              display: flex;
+              flex-direction: column;
+              align-items: flex-start;
+              padding: 12px 0px;
+              gap: 10px;
+              width: 100%;
+              border-radius: 12px;
+  
+  
+              .guide-link-item {
+                padding: 0px 12px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-family: 'Inter';
+                font-size: 12px;
+                font-weight: 500;
+                text-decoration: none;
+                transition: all 0.2s ease;
+                .guide-link-text{
+                  display: flex;
+                  align-items: center;
+                  gap: 3px;
+                  font-family: 'Inter';
+                  font-style: normal;
+                  font-weight: 500;
+                  font-size: 13px;
+
+                  text-decoration: underline;
+                  .guide-link-icon{
+                  }
+                }
+                svg {
+                  width: 16px;
+                  height: 16px;
+                }
+  
+                &:hover {
+                }
+              }
+            }
+          }
+
+          .guide-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 16px;
+            width: 100%;
+            flex-shrink: 0;
+
+
+
+            .guide-navigation {
+              display: flex;
+              gap: 12px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              .nav-button {
+                padding: 10px 20px;
+                border-radius: 6px;
+                font-family: 'Inter';
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                border: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                &.close {
+                  height: 40px;
+                  width: 80%;
+                  padding: 10px;
+
+                }
+                &.prev {
+                  height: 40px;
+                  
+                  flex: 0 0 auto;
+                  width: 20%;
+                  background: transparent;
+
+                  &:disabled {
+                    opacity: 0.3;
+                    cursor: not-allowed;
+                  }
+                }
+
+                &.next {
+                  flex: 1;
+
+                  &:disabled {
+                    cursor: not-allowed;
+                  }
+                }
+              }
+            }
+          }
+      }
+
+      .guide-right {
+        width: 70%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 20px 20px 0;
+        overflow-y: auto;
+        min-width: 0;
+        align-self: stretch;
+        position: relative;
+
+        &.dark-mode-bg {
+          padding: 0;
+          background-size: cover !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+          border-radius: 0;
+        }
+
+        .relume-logo-overlay {
+          position: absolute;
+          bottom: 40px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 10;
+          
+          img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+          }
+        }
+
+        .guide-image-placeholder {
+          width: 100%;
+          height: 100%;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          .image-content {
+            font-family: 'Inter';
+            font-size: 16px;
+          }
+        }
+      }
+    }
+  }
+}
+.figma-dark {
+  .guide-window {
+    background: #121212;
+
+    .guide-layout {
+      .guide-left {
+        background: #303030;
+        box-shadow: 0px 1.5px 6px rgba(0, 0, 0, 0.12);
+        .guide-top-part{
+          .guide-category {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 600;
+            font-size: 11.25px;
+            line-height: 14px;
+            background: linear-gradient(315deg, #B5B5FF 14.64%, #FBC7D4 85.36%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+          }
+          .guide-progress-indicator {
+            .progress-segment {
+              background: #454545;
+              &.active {
+                background: #BD99F8;
+              }
+            }
+          }
+
+          .guide-subtitle {
+            color: #FFFFFF;
+          }
+
+          .guide-items {
+            .guide-item {
+              .item-number {
+                background: #000000;
+                color: #FFFCF8;
+              }
+
+              .item-content {
+                .item-title {
+                  .item-title-text{
+                    color: #B3B3B3;
+                  }
+                  .item-strong {
+                    color: #FFFFFF;
+                  }
+                }
+
+                .item-description {
+                  color: #B3B3B3;
+                  strong {
+                    color: #1A1A1A;
+                  }
+                }
+              }
+            }
+          }
+            
+          .guide-info-box {
+            border-left: 4px solid #BD99F8;
+            background: #121212;
+            .info-box-title {
+              color: #FFFFFF;
+            }
+
+            .info-box-description {
+              color: #B3B3B3;
+            }
+
+            .info-box-items {
+              .info-box-item {
+                .item-text {
+                  color: #B3B3B3;
+                  strong {
+                    color: #FFFFFF;
+                    font-weight: 600;
+                  }
+                }
+              }
+            }
+            .info-box-links {
+              .guide-link-item {
+                .guide-link-text{
+                  color: #FFFFFF;
+                  text-decoration: underline;
+                  gap: 8px;
+                  svg{
+                    fill: #FFFFFF;
+                  }
+                }
+              }
+            }
+
+          }
+
+          .guide-links {
+            background: #121212;
+            .guide-link-item {
+              .guide-link-text{
+                color: #FFFFFF;
+                text-decoration: underline;
+                svg{
+                  fill: #FFFFFF;
+                }
+                .guide-link-icon{
+                  color: #4C00CC;
+                }
+              }
+
+              &:hover {
+                color: #FFFFFF;
+              }
+            }
+          }
+        }
+        .guide-footer {
+
+          .guide-navigation {
+            .nav-button {
+              &.close {
+                background: #BD99F8;
+                color: #121212;
+              }
+              &.prev {
+                border: 1px solid #BD99F8;
+                color: #BD99F8;                  
+                svg{
+                  fill: #BD99F8;
+                  path{
+                    fill: #BD99F8;
+                    stroke: #BD99F8;
+                  }
+                }
+              }
+
+              &.next {
+                background: #BD99F8;
+                color: #121212;
+              }
+            }
+          }
+        }
+      }
+
+      .guide-right {
+
+        .guide-image-placeholder {
+          background: #3C3C3C;
+
+          .image-step {
+            color: #666666;
+          }
+        }
+      }
+    }
+  }
+}
+
+.figma-light {
+  .guide-window {
+    background: #E8E8E8;
+
+    .guide-layout {
+      .guide-left {
+        border: 0.75px solid #E8E8E8;
+        background: #FFFFFF;
+        box-shadow: 0px 1.5px 6px rgba(0, 0, 0, 0.12);
+        .guide-top-part{
+          .guide-category {
+            
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 600;
+            font-size: 11.25px;
+            line-height: 14px;
+            background: linear-gradient(60.72deg, #0E00AC -11%, #FF34F9 86.67%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+          }
+          .guide-progress-indicator {
+            .progress-segment {
+              background: #E0E0E0;
+              &.active {
+                background: #5A00EE;
+              }
+            }
+          }
+          .guide-subtitle {
+            color: #000000;
+          }
+
+          .guide-items {
+            .guide-item {
+              .item-number {
+                background: #000000;
+                color: #FFFCF8;
+              }
+
+              .item-content {
+                .item-title {
+                  color: #1A1A1A;
+                  strong {
+                    color: #1A1A1A;
+                  }
+                }
+
+                .item-description {
+                  color: #666666;
+                  strong {
+                    color: #1A1A1A;
+                  }
+                }
+              }
+            }
+          }
+
+          .guide-info-box {
+            background: #E9EEFB;
+            border-left: 4px solid #5A00EE;
+            .info-box-title {
+              color: #1A1A1A;
+            }
+
+            .info-box-description {
+              color: #666666;
+            }
+
+            .info-box-items {
+              .info-box-item {
+
+                .item-text {
+                  color: #666666;
+                  strong {
+                    color: #1A1A1A;
+                  }
+                }
+              }
+            }
+            .info-box-links {
+              .guide-link-item {
+                .guide-link-text{
+                  color: #1A1A1A;
+                  svg{
+                    fill: #1A1A1A;
+                  }
+                }
+              }
+            }
+          }
+
+          .guide-links {
+            background: #F2F2F2;
+            .guide-link-item {
+              .guide-link-text{
+                color: #000000;
+                text-decoration: underline;
+                .guide-link-icon{
+                  color: #4C00CC;
+                }
+              }
+
+              &:hover {
+                color: #4C00CC;
+              }
+            }
+          }
+        }
+        .guide-footer {
+
+          .guide-navigation {
+            .nav-button {
+              &.close {
+                background: #5A00EE;
+                color: #FFFFFF;
+              }
+              &.prev {
+                border: 1px solid #E0E0E0;
+                color: #666666;                  
+                &:hover:not(:disabled) {
+                  border-color: #5A00EE;
+                  color: #5A00EE;
+                  background: #F9F5FF;
+                }
+
+                &:disabled {
+                  opacity: 0.3;
+                  cursor: not-allowed;
+                }
+              }
+
+              &.next {
+                flex: 1;
+                background: #5A00EE;
+                color: #FFFFFF;
+
+                &:hover:not(:disabled) {
+                  background: #4C00CC;
+                }
+
+                &:disabled {
+                  background: #CCCCCC;
+                  cursor: not-allowed;
+                }
+              }
+            }
+          }
+        }
+    }
+
+      .guide-right {
+
+        .guide-image-placeholder {
+          background: #3C3C3C;
+
+          .image-step {
+            color: #666666;
+          }
+        }
+      }
+    }
+  }
+}
+

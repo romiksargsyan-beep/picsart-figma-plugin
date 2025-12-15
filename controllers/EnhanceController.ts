@@ -16,7 +16,7 @@ const EnhanceController = async () => {
   figma.showUI(__html__, {
     visible: true,
     themeColors: true,
-    height: apiKey ? 340 : 480,
+    height: apiKey ? 440 : 480,
   });
 
   setTimeout(async () => {

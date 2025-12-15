@@ -6,11 +6,12 @@ export const INSUFFICIENT_CREDITS = "Insufficient credits" as const
 export const REMOVE_BG_TAB = "Remove BG" as const 
 export const UPSCALE_TAB = "Upscale" as const 
 export const TEXT_TO_IMAGE_TAB = "Generate Image" as const 
+export const GUIDE_TAB = "Guide" as const 
 
 // btn Texts
 export const REMOVE_BG_BTN_TEXT = "Remove Background" as const 
 export const REMOVE_BG_NO_CREDITS_BTN_TEXT = "Add Credits & Remove Background" as const 
-export const UPSCALE_BTN_TEXT = "Upscale" as const 
+export const UPSCALE_BTN_TEXT = "Enhance" as const 
 export const UPSCALE_NO_CREDITS_BTN_TEXT = "Add credits & Upscale" as const 
 export const GENERATE_IMAGE_BTN_TEXT = "Create image" as const 
 export const GENERATE_IMAGE_NO_CREDITS_BTN_TEXT = "Add credits & Create image" as const 

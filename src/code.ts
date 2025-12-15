@@ -26,4 +26,5 @@ setTimeout(async () => {
   } else {
     routeCommand();
   }
+
 }, 0);

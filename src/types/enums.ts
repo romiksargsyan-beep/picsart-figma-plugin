@@ -1,4 +1,6 @@
-export enum TabType {
+export enum TabType { 
+  INTRO_PAGE = "Intro Page",
+  WELCOME = "Welcome",
   TAB_REMOVE_BACKGROUND_INSTANTLY = "Remove Background Instantly",
   REMOVE_BACKGROUND = "Remove BG",
   TEXT_TO_IMAGE = "Generate image",
@@ -6,6 +8,7 @@ export enum TabType {
   ACCOUNT = "Account Balance",
   SUPPORT = "Support",
   SET_API_KEY = "Set API Key",
+  GUIDE = "Guide",
 }
 
 export enum BtnType {

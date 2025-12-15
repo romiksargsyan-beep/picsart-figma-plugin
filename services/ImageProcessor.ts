@@ -6,84 +6,182 @@ import {
   UPSCALE_SUCC_COMPLETED,
 } from "../constants/index";
 
-export const getImageSelectionStatus = async () => {
-  return await processImage(figma);
+
+export type FigmaImageData = {
+  nodeId: string;
+  imageBytes: Uint8Array;
+  width: number;
+  height: number;
+  nodeName: string;
 };
 
-export const sendImageSelectionStatus = async () => {
-  figma.ui.postMessage({
-    type: TYPE_IMAGEBYTES,
-    payload: await processImage(figma),
-  });
-};
-
-const processImage = async (
+const processMultipleImages = async (
   figma: PluginAPI
-): Promise<Uint8Array | undefined> => {
+): Promise<FigmaImageData[]> => {
   const selectedNodes = figma.currentPage.selection;
+  const imagesData: FigmaImageData[] = [];
+  const supportedTypes = ["RECTANGLE", "ELLIPSE", "POLYGON", "STAR", "VECTOR", "TEXT"];
+  for (const selectedNode of selectedNodes) {
+    // Check if node type is supported
+    if (supportedTypes.indexOf(selectedNode.type) > -1) {
+      if ("fills" in selectedNode) {
+        const fills = selectedNode.fills as ReadonlyArray<Paint>;
+        
+        // Find IMAGE fill in the node
+        const imageFill = fills.find(
+          (fill): fill is ImagePaint => fill.type === "IMAGE"
+        );
 
-  if (selectedNodes.length === 0) {
-    return;
-  }
-  const selectedNode = selectedNodes[0];
-
-  let types = ["RECTANGLE", "ELLIPSE", "POLYGON", "STAR", "VECTOR", "TEXT"];
-  if (types.indexOf(selectedNode.type) > -1) {
-    if ("fills" in selectedNode) {
-      const fills = selectedNode.fills as ReadonlyArray<Paint>;
-
-      const imageFill = fills.find(
-        (fill): fill is ImagePaint => fill.type === "IMAGE"
-      );
-
-      if (imageFill && imageFill.imageHash) {
-        const image = figma.getImageByHash(imageFill.imageHash);
-        const imageBytes = await image?.getBytesAsync();
-        return imageBytes;
+        if (imageFill && imageFill.imageHash) {
+          try {
+            // Extract image from Figma
+            const image = figma.getImageByHash(imageFill.imageHash);
+            const imageBytes = await image?.getBytesAsync();
+            
+            if (imageBytes && "width" in selectedNode && "height" in selectedNode) {
+              imagesData.push({
+                nodeId: selectedNode.id,
+                imageBytes: imageBytes,
+                width: selectedNode.width,
+                height: selectedNode.height,
+                nodeName: selectedNode.name || "Unnamed",
+              });
+            }
+          } catch (error) {
+            console.error(`[processMultipleImages] ✗ Failed to extract image from node ${selectedNode.id}:`, error);
+          }
+        }
       }
     }
   }
+
+  return imagesData;
 };
 
-const setFetchedImage = async (
-  uint8Array: Uint8Array,
-  scaleFactor: number | undefined
-) =>  {
-  const selectedNodes = figma.currentPage.selection;
+export const getImageSelectionStatus = async (): Promise<FigmaImageData[]> => {
+  return await processMultipleImages(figma);
+};
 
-  if (selectedNodes.length === 0) {
+/**
+ * Send image selection status to UI
+ * Now supports multiple images
+ */
+export const sendImageSelectionStatus = async () => {
+  const imagesData = await processMultipleImages(figma);
+  
+  figma.ui.postMessage({
+    type: TYPE_IMAGEBYTES,
+    payload: imagesData, 
+    count: imagesData.length, // Include count for UI
+    isMultiple: imagesData.length > 1, // Flag for multi-image handling
+  });
+  
+};
+
+// ========================================
+// Type for Processed Images
+// ========================================
+
+export type ProcessedImageData = {
+  nodeId: string;
+  imageBytes: Uint8Array;
+  scaleFactor?: number;
+};
+
+// ========================================
+// Set Multiple Processed Images Back to Figma
+// ========================================
+
+/**
+ * Set multiple processed images back to their respective Figma nodes
+ * Works for single or multiple images
+ */
+const setMultipleFetchedImages = async (
+  processedImages: ProcessedImageData[]
+): Promise<string> => {
+  if (processedImages.length === 0) {
     figma.notify(NO_NODE_SELECTED_ERR);
-    return "";
+    return "No images to process";
   }
 
-  const selectedNode = selectedNodes[0];
+  let successCount = 0;
+  let failCount = 0;
+  const isUpscale = processedImages.some(img => img.scaleFactor && img.scaleFactor > 1);
 
-  if ("fills" in selectedNode && "resize" in selectedNode) {
-    if (typeof scaleFactor == "number" && scaleFactor > 1) {
-      selectedNode.resize(
-        selectedNode.width * scaleFactor,
-        selectedNode.height * scaleFactor
-      );
+
+  for (const processed of processedImages) {
+    try {
+      const node = await figma.getNodeByIdAsync(processed.nodeId);
+      
+      if (!node) {
+        console.error(`[setMultipleFetchedImages] Node ${processed.nodeId} not found`);
+        failCount++;
+        continue;
+      }
+
+      if ("fills" in node && "resize" in node) {
+        // Apply scale factor if provided (for upscale)
+        if (processed.scaleFactor && processed.scaleFactor > 1) {
+          node.resize(
+            node.width * processed.scaleFactor,
+            node.height * processed.scaleFactor
+          );
+        }
+
+        // Create and apply new image
+        const newImage = figma.createImage(processed.imageBytes);
+        const imageFill: ImagePaint = {
+          type: "IMAGE",
+          imageHash: newImage.hash,
+          scaleMode: "FILL",
+        };
+
+        (node as GeometryMixin).fills = [imageFill];
+        successCount++;
+      } else {
+        console.error(`[setMultipleFetchedImages] Node ${processed.nodeId} doesn't support fills or resize`);
+        failCount++;
+      }
+    } catch (error) {
+      console.error(`[setMultipleFetchedImages] Error processing node ${processed.nodeId}:`, error);
+      failCount++;
     }
+  }
 
-    const newImage = figma.createImage(uint8Array);
+  // Generate success message
+  let message = "";
+  if (successCount === 0) {
+    message = SELCTED_NODE_NOFILSS_OR_RESIZE_SUPPORT_ERR;
+    figma.notify(message);
+    return message;
+  }
 
-    const imageFill: ImagePaint = {
-      type: "IMAGE",
-      imageHash: newImage.hash,
-      scaleMode: "FILL",
-    };
-
-    (selectedNode as GeometryMixin).fills = [imageFill];
-
-    if (scaleFactor) {
-      return UPSCALE_SUCC_COMPLETED;
-    } else {
-      return BACKGROUND_SUCC_REMOVED;
-    }
+  if (isUpscale) {
+    message = successCount === 1 
+      ? UPSCALE_SUCC_COMPLETED 
+      : `Successfully upscaled ${successCount} image${successCount > 1 ? 's' : ''}`;
   } else {
-    return SELCTED_NODE_NOFILSS_OR_RESIZE_SUPPORT_ERR;
+    message = successCount === 1 
+      ? BACKGROUND_SUCC_REMOVED 
+      : `Successfully removed background from ${successCount} image${successCount > 1 ? 's' : ''}`;
   }
+  
+  if (failCount > 0) {
+    message += `. ${failCount} image${failCount > 1 ? 's' : ''} failed.`;
+  }
+
+  figma.notify(message);
+  return message;
+};
+
+// ========================================
+// Export function for setting images
+// ========================================
+
+export const setProcessedImages = async (
+  processedImages: ProcessedImageData[]
+): Promise<string> => {
+  return await setMultipleFetchedImages(processedImages);
 };
 
 export const addGeneratedImages = async (images: Uint8Array[], prompt: string): Promise<string> => {
@@ -282,6 +380,49 @@ export const addGeneratedImages = async (images: Uint8Array[], prompt: string): 
   }
 };
 
-const actions = { processImage, setFetchedImage, addGeneratedImages };
+export const addUploadedProcessedImage = async (imageBytes: Uint8Array, toolName: string): Promise<string> => {
+  try {
+    // Create the image directly on canvas (no container)
+    const newImage = figma.createImage(imageBytes);
+    const rect = figma.createRectangle();
+    rect.name = `${toolName} Result`;
+    
+    const imageSize = await newImage.getSizeAsync();
+    rect.resize(imageSize.width, imageSize.height);
+    
+    rect.fills = [
+      {
+        type: "IMAGE",
+        imageHash: newImage.hash,
+        scaleMode: "FILL",
+      },
+    ];
+
+    // Position the image (centered in viewport or near existing content)
+    const viewport = figma.viewport.center;
+    rect.x = viewport.x - (rect.width / 2);
+    rect.y = viewport.y - (rect.height / 2);
+
+    // Add to current page
+    figma.currentPage.appendChild(rect);
+
+    // Select and focus on the new image
+    figma.currentPage.selection = [rect];
+    figma.viewport.scrollAndZoomIntoView([rect]);
+
+    return `Successfully added ${toolName} result to canvas`;
+
+  } catch (error) {
+    console.error("Error in addUploadedProcessedImage:", error);
+    return `Failed to add image: ${error}`;
+  }
+};
+
+const actions = { 
+  processMultipleImages, 
+  setMultipleFetchedImages, 
+  addGeneratedImages,
+  addUploadedProcessedImage
+};
 
 export default actions;

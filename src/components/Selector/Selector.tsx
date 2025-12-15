@@ -75,6 +75,7 @@ const Selector: React.FC<SelectorProps> = ({ text, options, onChange, tabIndex }
           viewBox="0 0 8 5"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          style={{ transform: isOpen ? 'rotate(0deg)' : 'rotate(180deg)' }}
         >
           <path
             fillRule="evenodd"

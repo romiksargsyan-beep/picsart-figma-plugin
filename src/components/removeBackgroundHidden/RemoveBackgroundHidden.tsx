@@ -1,32 +1,69 @@
 import React, { useEffect } from "react";
 import { removeBackgroundApi, sendMessageToSandBox } from "@api/index";
 import {
-  PROCESSING_IMAGE,
   TYPE_CLOSE_PLUGIN,
   TYPE_IMAGEBYTES,
   TYPE_NOTIFY,
 } from "@constants/index";
+import type { FigmaImageData, ProcessedImageData } from "../../../services/ImageProcessor";
 
 interface RemoveBackgroundProps {
   gottenKey: string;
-  imageBytes: Uint8Array;
+  imagesData: FigmaImageData[];
 }
 
 const RemoveBackgroundHidden: React.FC<RemoveBackgroundProps> = ({
   gottenKey,
-  imageBytes,
+  imagesData,
 }) => {
   useEffect(() => {
-    const processImage = async () => {
-      if (!imageBytes || !gottenKey || !imageBytes.length) return;
-      sendMessageToSandBox(true, PROCESSING_IMAGE, TYPE_NOTIFY);
-      const response = await removeBackgroundApi(imageBytes, gottenKey);
-      sendMessageToSandBox(response.success, response.msg, TYPE_IMAGEBYTES);
-      sendMessageToSandBox(response.success, "", TYPE_CLOSE_PLUGIN);
+    const processImages = async () => {
+      if (!imagesData || !gottenKey || !imagesData.length) return;
+      
+      const totalImages = imagesData.length;
+      const processedImages: ProcessedImageData[] = [];
+
+      // Process each image
+      for (let i = 0; i < imagesData.length; i++) {
+        const imageData = imagesData[i];
+        const progressMsg = `Removing background from image ${i + 1} / ${totalImages}...`;
+        sendMessageToSandBox(true, progressMsg, TYPE_NOTIFY);
+        
+        try {
+          const response = await removeBackgroundApi(imageData.imageBytes, gottenKey);
+          
+          if (response.success) {
+            processedImages.push({
+              nodeId: imageData.nodeId,
+              imageBytes: response.msg as Uint8Array,
+            });
+          } else {
+            console.error(`[RemoveBackgroundHidden] Image ${i + 1} failed:`, response.msg);
+          }
+        } catch (error) {
+          console.error(`[RemoveBackgroundHidden] Error processing image ${i + 1}:`, error);
+        }
+      }
+
+      // Send all processed images back to Figma
+      if (processedImages.length > 0) {
+        sendMessageToSandBox(true, processedImages, TYPE_IMAGEBYTES);
+        
+        // Show success message
+        const successMsg = processedImages.length === totalImages
+          ? `Successfully removed background from ${processedImages.length} image${processedImages.length > 1 ? 's' : ''}`
+          : `Removed background from ${processedImages.length} of ${totalImages} images (${totalImages - processedImages.length} failed)`;
+        sendMessageToSandBox(true, successMsg, TYPE_NOTIFY);
+      } else {
+        sendMessageToSandBox(false, "Failed to remove background from images", TYPE_NOTIFY);
+      }
+
+      // Close plugin after processing
+      sendMessageToSandBox(true, "", TYPE_CLOSE_PLUGIN);
     };
 
-    processImage();
-  });
+    processImages();
+  }, [imagesData, gottenKey]);
 
   return <></>;
 };

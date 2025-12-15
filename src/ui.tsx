@@ -7,14 +7,14 @@ import { ActiveProvider, useActive } from "./context/ActiveContext";
 import {
   Navbar,
   Account,
-  BalanceBanner,
   ChangeAPIkey,
-  IntroPage,
   RemoveBackground,
   RemoveBackgroundHidden,
   Support,
   Upscale,
   GenerateImage,
+  Welcome,
+  Guide,
 } from "@components/index";
 import { TabType } from "./types/enums";
 import {
@@ -28,17 +28,18 @@ import {
 } from "@constants/types";
 import "@styles/global.scss";
 import { getBalance, sendMessageToSandBox } from "./api";
+import type { FigmaImageData } from "../services/ImageProcessor";
 
 const App = () => {
   const { setIsActive } = useActive()
-  const [tab, setTab] = useState<TabType>(TabType.REMOVE_BACKGROUND);
+  const [tab, setTab] = useState<TabType>(TabType.WELCOME);
   const { balance, setBalance } = useBalance();
   const [page, setPage] = useState<JSX.Element | null>(null);
   const [apiKey, setApiKey] = useState<string>("");
   const [action, setAction] = useState();
+  const [imagesData, setImagesData] = useState<FigmaImageData[]>([]);
   const [imageBytes, setImageBytes] = useState<Uint8Array>(new Uint8Array());
-  const [isCreditsInsufficient, setIsCreditsInsufficient] =
-    useState<boolean>(false);
+  const [isCreditsInsufficient, setIsCreditsInsufficient] = useState<boolean>(false);
 
   /// !!!IMPORTANT
   if (navigator.onLine === false) {
@@ -60,9 +61,25 @@ const App = () => {
 
   const setPageLogic = () => {
     switch (tab) {
+      case TabType.WELCOME:
+        setPage(
+          <Welcome
+            balance={balance}
+            onToolSelect={(tool: string) => {
+              if (tool === 'remove-bg') {
+                handleTabChange(TabType.REMOVE_BACKGROUND);
+              } else if (tool === 'upscale') {
+                handleTabChange(TabType.UPSCALE);
+              } else if (tool === 'generate-image') {
+                handleTabChange(TabType.TEXT_TO_IMAGE);
+              }
+            }}
+          />
+        );
+        break;
       case TabType.TAB_REMOVE_BACKGROUND_INSTANTLY:
         setPage(
-          <RemoveBackgroundHidden gottenKey={apiKey} imageBytes={imageBytes} />
+          <RemoveBackgroundHidden gottenKey={apiKey} imagesData={imagesData} />
         );
         break;
       case TabType.REMOVE_BACKGROUND:
@@ -70,7 +87,7 @@ const App = () => {
           <RemoveBackground
             setImageBytes={setImageBytes}
             gottenKey={apiKey}
-            imageBytes={imageBytes}
+            imagesData={imagesData}
             isCreditsInsufficient={isCreditsInsufficient}
           />
         );
@@ -80,7 +97,7 @@ const App = () => {
           <Upscale
             setImageBytes={setImageBytes}
             gottenKey={apiKey}
-            imageBytes={imageBytes}
+            imagesData={imagesData}
             isCreditsInsufficient={isCreditsInsufficient}
           />
         );
@@ -104,8 +121,25 @@ const App = () => {
           />
         );
         break;
+      case TabType.GUIDE:
+        setPage(<Guide />);
+        break;
       default:
-        setPage(null);
+        setPage(
+          <Welcome
+            // userName="User"
+            balance={balance}
+            onToolSelect={(tool: string) => {
+              if (tool === 'remove-bg') {
+                handleTabChange(TabType.REMOVE_BACKGROUND);
+              } else if (tool === 'upscale') {
+                handleTabChange(TabType.UPSCALE);
+              } else if (tool === 'generate-image') {
+                handleTabChange(TabType.TEXT_TO_IMAGE);
+              }
+            }}
+          />
+        );
     }
   };
 
@@ -119,7 +153,13 @@ const App = () => {
       if (type === TYPE_KEY) {
         setApiKey(payload);
         setIsActive(() => true);
-        sendMessageToSandBox(true, "", TYPE_GET_BALANCE);
+        if (payload) {
+          sendMessageToSandBox(true, "", TYPE_GET_BALANCE);
+          // If we just got an API key and we're not on a specific tab, go to Welcome
+          if (tab === TabType.WELCOME || !tab) {
+            setTab(TabType.WELCOME);
+          }
+        }
       } 
       else if (type === TYPE_VALIDATE_KEY) {
         const res = await getBalance(payload);
@@ -132,7 +172,15 @@ const App = () => {
       } 
       else if (type === TYPE_IMAGEBYTES) {
         setIsActive(() => true);
-        setImageBytes(payload);
+        if (Array.isArray(payload)) {
+          setImagesData(payload);
+          if (payload.length > 0) {
+            setImageBytes(payload[0].imageBytes);
+          }
+        } else {
+          setImageBytes(payload);
+          setImagesData([]);
+        }
       } else if (type === TYPE_ACTION) {
         setIsActive(() => true);
         setAction(payload);
@@ -143,38 +191,28 @@ const App = () => {
         setIsActive(() => true);
         setBalance(payload);
         payload <= 0 ? setIsCreditsInsufficient(true) : setIsCreditsInsufficient(false);
+
       }
     };
 
     window.addEventListener("message", messageHandler);
 
     return () => {
+      
       window.removeEventListener("message", messageHandler);
     };
   }, []);
 
   useEffect(() => {
     setPageLogic();
-  }, [tab, action, apiKey, imageBytes, isCreditsInsufficient, balance]);
-  
+  }, [tab, action, apiKey, imagesData, imageBytes, isCreditsInsufficient, balance]);
   return (
     <div className="main-content">
+
       <div className="scrollable-content">
-        {apiKey && <Navbar gottenKey={apiKey} tab={tab} />}
-        {apiKey && page}
-        {!apiKey && <IntroPage />}
+           <Navbar gottenKey={apiKey} tab={tab} balance={balance} />
+          {page}
       </div>
-      {apiKey && (
-        <div className="bottom-banner">
-          {(tab === TabType.REMOVE_BACKGROUND || tab === TabType.UPSCALE || tab === TabType.TEXT_TO_IMAGE) && (
-            <BalanceBanner
-              gottenKey={apiKey}
-              isCreditsInsufficient={isCreditsInsufficient}
-              setIsCreditsInsufficient={setIsCreditsInsufficient}
-            />
-          )}
-        </div>
-      )}
     </div>
   );
 };

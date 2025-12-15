@@ -44,7 +44,7 @@ export const extractCreditsFromResponse = (response: Response): number | null =>
     return null;
 };
 
-export const sendMessageToSandBox = (success: boolean, msg: string | Uint8Array, type? : string, scaleFactor? : number, additionalData?: any) => {
+export const sendMessageToSandBox = (success: boolean, msg: string | Uint8Array | any[], type? : string, scaleFactor? : number, additionalData?: any) => {
     // eslint-disable-next-line no-restricted-globals
     parent.postMessage({ pluginMessage: {
       success,
@@ -59,6 +59,7 @@ export const getBalance = async (key: string) : Promise<GetBalanceReturnType> =>
     try {
         let response = await customFetch(PICSARTURL + BALANACE, { headers: { [HEADERAPI] : key }});
         const res : BalanceResponse = await response.json();
+
 
         if (res.message !== TOKEN_ERR) {
             return {
@@ -199,7 +200,6 @@ export const downloadGeneratedImage = async (imageUrl: string) => {
 export const removeBackgroundApi = async (imageBytes: Uint8Array, key: string) => {
     try {
         const imageBinary = await getImageBinary(imageBytes.buffer as ArrayBuffer);
-
         const formData = new FormData();
         formData.append("size", "auto");
         formData.append("image", imageBinary);
@@ -216,6 +216,12 @@ export const removeBackgroundApi = async (imageBytes: Uint8Array, key: string) =
         const res = await response.json();
         if (res.message === TOKEN_ERR) {
             return { success: false, msg: TOKEN_ERR};
+        }
+
+        // Check if the response is successful and has data
+        if (!response.ok || !res.data || !res.data.url) {
+            const errorMsg = res.detail || res.message || res.status || `API error: ${response.status}`;
+            return { success: false, msg: errorMsg };
         }
 
         const imageResponse = await fetch(res.data.url);
@@ -244,13 +250,11 @@ export const enhanceImage = async (imageBytes: Uint8Array, key: string, scaleFac
         formData.append("size", "auto");
         formData.append("image", imageBinary);
         formData.append('upscale_factor', scaleFactor.toString());
-
-        const response = await customFetch(PICSARTURL + UPSCALE, {
+              const response = await customFetch(PICSARTURL + UPSCALE, {
             method: "POST",
             headers: { [HEADERAPI]: key },
             body: formData,
         });
-
         // Extract credits from response header
         const updatedCredits = extractCreditsFromResponse(response);
 
@@ -258,6 +262,12 @@ export const enhanceImage = async (imageBytes: Uint8Array, key: string, scaleFac
 
         if (res.message === TOKEN_ERR) {
             return { success: false, msg: TOKEN_ERR };
+        }
+
+        // Check if the response is successful and has data
+        if (!response.ok || !res.data || !res.data.url) {
+            const errorMsg = res.detail || res.message || res.status || `API error: ${response.status}`;
+            return { success: false, msg: errorMsg };
         }
 
         const imageResponse = await fetch(res.data.url);

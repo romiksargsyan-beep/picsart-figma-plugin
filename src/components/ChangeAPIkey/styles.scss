@@ -158,6 +158,30 @@
   flex-direction: column;
   gap: $gap-large;
   margin-top: 24px;
+
+  .guide-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter';
+    font-size: 11px;
+    font-weight: 400;
+    color: #5A00EE;
+    padding: 0;
+    margin-top: 8px;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.7;
+    }
+
+    i {
+      font-size: 12px;
+    }
+  }
 }
 
 .figma-light {
@@ -179,9 +203,6 @@
     box-sizing: border-box;
     width: 95%;
     padding: 8px 0;
-    border-top: none;
-    border-right: none;
-    border-left: none;
     border-bottom: 1px solid #f0f0f0;
     font-family: "Inter";
     font-weight: 400;
@@ -190,13 +211,19 @@
     color: $light-color-option-active;
     outline: none;
     transition: border-color 0.3s;
-
+    background: #FFFFFF;
+    border-radius: 6px;
+    align-self: stretch;
+    order: 0;
+    
     &:hover,
     &:focus {
       border-bottom: 2px solid #333333;
     }
   }
 }
+
+
 
 .figma-dark {
   .title {

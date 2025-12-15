@@ -2,15 +2,14 @@ import commands from "@constants/commands";
 import {
   API_KEY_NAME,
   WIDGET_WIDTH,
-  WIDGET_HEIGHT_WITHOUT_KEY,
+  WIDGET_HEIGHT_INTRO_PAGE,
   TYPE_TAB,
-  TAB_REMOVE_BACKGROUND,
+  TAB_INTRO_PAGE,
   TYPE_SET_KEY,
   TYPE_SET_BALANCE,
 } from "@constants/index";
 import routeCommand from "@routes/CommandRouter";
 import { sendImageSelectionStatus } from "@services/ImageProcessor";
-import { UPSCALE_TAB } from "@ui_constants/texts";
 import CustomSessionStorage from "../services/CustomSessionStorage";
 
 const IntroController = async () => {
@@ -20,19 +19,15 @@ const IntroController = async () => {
   }
   const postMsg = {
     type: TYPE_TAB,
-    payload:
-      figma.command === commands.COMMAND_REMOVEBACKGROUND
-        ? TAB_REMOVE_BACKGROUND
-        : UPSCALE_TAB,
+    payload: TAB_INTRO_PAGE,
   };
   
   figma.showUI(__html__, {
     visible: true,
     themeColors: true,
     width: WIDGET_WIDTH,
-    height: WIDGET_HEIGHT_WITHOUT_KEY,
+    height: WIDGET_HEIGHT_INTRO_PAGE,
   });
-
   setTimeout(() => {
     figma.ui.postMessage(postMsg);
     sendImageSelectionStatus();

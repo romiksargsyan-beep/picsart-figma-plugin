@@ -1,11 +1,113 @@
 
 .upscale-container {
   margin-top: 12px;
-  margin-bottom: 37px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+
+  .upload-area {
+    box-sizing: border-box;
+    display: flex;
+    height: 246px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    // padding: 40px 20px;
+    gap: 10px;
+    width: 100%;
+    background: #F2F2F2;
+    border: 2px dashed #CCCCCC;
+    border-radius: 8px;
+
+    .image-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+
+      .placeholder-image {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+      }
+    }
+
+    .select-text-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 0;
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 500;
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.01em;
+      color: #333333;
+      flex: none;
+      order: 0;
+      flex-grow: 0;
+    }
+
+    .select-text {
+      margin: 0;
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 500;
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.01em;
+      color: #333333;
+    }
+
+    .or-text {
+      margin: 0;
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.01em;
+      color: #999999;
+    }
+
+    .upload-button {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 16px;
+      background: #FFFFFF;
+      border: 1px solid #B4B4B4;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 500;
+      font-size: 11px;
+      line-height: 14px;
+      text-align: center;
+      letter-spacing: 0.01em;
+      color: #4C4C4C;
+
+      &:hover {
+        border-color: #5A00EE;
+        color: #5A00EE;
+        background: #F9F5FF;
+      }
+      
+      &:active {
+        background: #4C4C4C;
+      }
+    }
+  }
 }
+
 .upscale-header {
   display: flex;
   flex-direction: row;
@@ -13,6 +115,12 @@
   align-items: center;
   box-sizing: border-box;
   height: 30px;
+  .header-text-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
 }
 
 .figma-light {
@@ -35,6 +143,65 @@
 }
 
 .figma-dark {
+  .upscale-container {
+    .upscale-header {
+      .header-text-container {
+        color: #FFFFFF;
+        svg {
+          path {
+            fill: #FFFFFF;
+          }
+        }
+      }
+    }
+    .upload-area {
+      background: #2C2C2C;
+      border-color: #4A4A4A;
+
+      .image-placeholder {
+        svg {
+          rect {
+            fill: #3C3C3C;
+          }
+          path, circle {
+            fill: #666666;
+          }
+        }
+      }
+
+      .select-text-container {
+        color: #B3B3B3;
+        svg {
+          path {
+            fill: #BD99F8;
+          }
+        }
+      }
+
+      .select-text {
+        color: #B3B3B3;
+      }
+
+      .or-text {
+        color: #B3B3B3;
+      }
+
+      .upload-button {
+        background: transparent;
+        border-color: #BD99F8;
+        color: #BD99F8;
+      }
+    }
+    .btn-container {
+      background: #BD99F8;
+      color: #000000;
+      border: none;
+      &.upscale-disabled {
+        opacity: 0.7;
+      }
+    }
+  }
+
   .upscale-text {
     margin-bottom: 0;
     color: #ffffff;

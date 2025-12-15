@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { getBalance, sendMessageToSandBox } from "@api/index";
-import { Button } from "@components/index";
+import { Button, GuideWindow, GuideLink } from "@components/index";
 import { BtnType } from "../../types/enums";
 import {
   KEY_WRONG_ERR,
@@ -8,7 +8,10 @@ import {
   TYPE_SET_KEY,
   APPS,
   TYPE_SET_BALANCE,
+  WIDGET_WIDTH,
+  WIDGET_HEIGHT_WITHOUT_KEY,
 } from "@constants/index";
+import { GETTING_STARTED_GUIDE } from "../../ui_constants/guideData";
 import "./styles.scss";
 
 interface props {
@@ -19,6 +22,7 @@ const ChangeAPIkey: React.FC<props> = ({ changeKey }) => {
   const [value, setValue] = useState<string>("");
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<string>();
+  const [showGuide, setShowGuide] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const safeApiKeyRegex = /^[A-Za-z0-9._-]+$/;
@@ -67,14 +71,21 @@ const ChangeAPIkey: React.FC<props> = ({ changeKey }) => {
 
   return (
     <div className="change-api-key">
-      <span className="title">Picsart API Key</span>
+      <GuideWindow
+        isOpen={showGuide}
+        onClose={() => setShowGuide(false)}
+        guideData={GETTING_STARTED_GUIDE}
+        restoreWidth={WIDGET_WIDTH}
+        restoreHeight={WIDGET_HEIGHT_WITHOUT_KEY}
+      />
+      <span className="title">Insert API key</span>
       <div className="input-container">
         <input
           ref={inputRef}
           value={value}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          placeholder="New API Key"
+          placeholder="API Key"
           type="text"
           name="key"
           className={`keyset-input`}
@@ -92,6 +103,10 @@ const ChangeAPIkey: React.FC<props> = ({ changeKey }) => {
         type={BtnType.NEW_KEY}
         cb={() => window.open(APPS, "_blank")}
         tabIndex={10}
+      />
+      <GuideLink
+        text="How to get API key?"
+        onClick={() => setShowGuide(true)}
       />
     </div>
   );

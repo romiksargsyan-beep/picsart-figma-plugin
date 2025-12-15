@@ -11,6 +11,11 @@ module.exports = (__, argv) => ({
     ui: "./src/ui.tsx",
     code: "./src/code.ts",
   },
+  watchOptions: {
+    poll: 1000, // Check for changes every second
+    aggregateTimeout: 300, // Delay rebuild after first change
+    ignored: /node_modules/,
+  },
   module: {
     rules: [
       {
@@ -24,6 +29,10 @@ module.exports = (__, argv) => ({
       },
       {
         test: /\.svg/,
+        type: "asset/inline",
+      },
+      {
+        test: /\.(png|jpe?g|gif|webp)$/i,
         type: "asset/inline",
       },
       {
@@ -61,7 +70,7 @@ module.exports = (__, argv) => ({
   },
   resolve: { extensions: [".tsx", ".ts", ".jsx", ".js", ".scss"],
     alias : {
-      "@assets": path.resolve(__dirname, 'assets'),
+      "@assets": path.resolve(__dirname, 'src/assets'),
       "@routes": path.resolve(__dirname, 'routes'),
       "@controllers": path.resolve(__dirname, 'controllers'),
       "@services": path.resolve(__dirname, 'services'),

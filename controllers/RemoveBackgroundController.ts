@@ -38,10 +38,11 @@ const RemoveBackgroundController = async (isFromIntroController: boolean) => {
       };
     }, 400);
   });
-
+  // To Do 
   const isKeyValid = await validateKey;
   const imageSelectedStatus = await getImageSelectionStatus();
-  if (isKeyValid && imageSelectedStatus && !isFromIntroController) {
+  const hasImages = imageSelectedStatus && imageSelectedStatus.length > 0;
+  if (isKeyValid && hasImages && !isFromIntroController) {
     InstantlyRemove(apiKey);
   } else {
     removeWithUI(apiKey);

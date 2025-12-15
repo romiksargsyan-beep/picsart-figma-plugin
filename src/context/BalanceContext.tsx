@@ -7,7 +7,7 @@ import React, {
 
 interface IBalance {
     balance: number;
-    setBalance: (cb: (balance: number) => number) => void;
+    setBalance: (value: number | ((prevBalance: number) => number)) => void;
 }
 
 const BalanceContext: React.Context<IBalance> = createContext<IBalance>({

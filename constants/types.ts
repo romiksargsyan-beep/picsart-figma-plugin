@@ -15,6 +15,9 @@ export const TYPE_GENERATED_IMAGES = "generated-images" as const;
 export const TYPE_SWITCH_TAB = "switch-tab" as const;
 export const TYPE_SET_BALANCE = "set-balance" as const;
 export const TYPE_GET_BALANCE = "get-balance" as const;
+export const TYPE_UPLOADED_IMAGE = "uploaded-image" as const;
+export const TYPE_NAVBAR_MENU_OPEN = "navbar-menu-open" as const;
+export const TYPE_NAVBAR_MENU_CLOSE = "navbar-menu-close" as const;
 
 const TYPES = {
   TYPE_IMAGEBYTES,
@@ -33,6 +36,9 @@ const TYPES = {
   TYPE_SWITCH_TAB,
   TYPE_SET_BALANCE,
   TYPE_GET_BALANCE,
+  TYPE_UPLOADED_IMAGE,
+  TYPE_NAVBAR_MENU_OPEN,
+  TYPE_NAVBAR_MENU_CLOSE,
 };
 
 export default TYPES;

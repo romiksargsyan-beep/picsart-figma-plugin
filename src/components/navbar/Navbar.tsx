@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import useOutsideClick from "@hooks/useOutsideClick";
 import { REMOVE_BG_TAB, UPSCALE_TAB, TEXT_TO_IMAGE_TAB } from "@ui_constants/texts";
 import { TabType } from "./../../types/enums";
-import { HELP_CENTER } from "@constants/url";
+import { HELP_CENTER, PRICING, SUPPORT } from "@constants/url";
 import "./styles.scss";
-import { sendMessageToSandBox } from "@api/index";
+import { sendMessageToSandBox, getBalance } from "@api/index";
+import { useBalance } from "../../context/BalanceContext";
 import { 
   TYPE_SWITCH_TAB,
   TAB_REMOVE_BACKGROUND,
@@ -13,16 +14,46 @@ import {
   TAB_SUPPORT,
   TAB_GENERATE_IMAGE,
   TAB_SET_API_KEY,
+  TAB_WELCOME,
+  TAB_GUIDE,
+  TYPE_NAVBAR_MENU_OPEN,
+  TYPE_NAVBAR_MENU_CLOSE,
+  TYPE_SET_BALANCE,
+  TYPE_GET_BALANCE,
 } from "@constants/index";
 
 interface Props {
   gottenKey: string;
   tab: TabType;
+  balance?: number;
 }
-
-const Navbar: React.FC<Props> = ({ gottenKey, tab }) => {
+import { IconHomeOutline } from '@picsart/design-system/foundation/icons/IconHomeOutline';   
+import { IconUnlockOutline } from '@picsart/design-system/foundation/icons/IconUnlockOutline';
+import { IconBookOpen } from '@picsart/design-system/foundation/icons/IconBookOpen';
+import { IconFeedback } from '@picsart/design-system/foundation/icons/IconFeedback';
+import { IconSupport } from '@picsart/design-system/foundation/icons/IconSupport';
+import { IconAccounts } from '@picsart/design-system/foundation/icons/IconAccounts';
+import { IconRefresh } from '@picsart/design-system/foundation/icons/IconRefresh';
+const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
   const [showMenu, setShowMenu] = useState<boolean>(false);
-  const ref = useOutsideClick<HTMLDivElement>(() => setShowMenu(false));
+  const [initialHeight, setInitialHeight] = useState<number | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const { setBalance } = useBalance();
+  
+  const handleMenuClose = () => {
+    setShowMenu(false);
+    // Send message to restore height
+    if (initialHeight !== null) {
+      const currentWidth = window.innerWidth;
+      sendMessageToSandBox(true, "", TYPE_NAVBAR_MENU_CLOSE, undefined, { 
+        initialHeight,
+        currentWidth 
+      });
+      setInitialHeight(null);
+    }
+  };
+  
+  const ref = useOutsideClick<HTMLDivElement>(handleMenuClose);
 
   const getTabConstant = (tabType: TabType): string => {
     switch (tabType) {
@@ -38,6 +69,10 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab }) => {
         return TAB_SUPPORT;
       case TabType.SET_API_KEY:
         return TAB_SET_API_KEY;
+      case TabType.WELCOME:
+        return TAB_WELCOME;
+      case TabType.GUIDE:
+        return TAB_GUIDE;
       default:
         return TAB_REMOVE_BACKGROUND;
     }
@@ -52,12 +87,58 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab }) => {
   };
 
   const handleMenuClick = () => {
-    setShowMenu((prev) => !prev);
+    setShowMenu(prev => {
+      const willOpen = !prev;
+      
+      if (willOpen) {
+        // Opening menu - get current height and width, send open message
+        const currentHeight = window.innerHeight;
+        const currentWidth = window.innerWidth;
+        setInitialHeight(currentHeight);
+        sendMessageToSandBox(true, "", TYPE_NAVBAR_MENU_OPEN, undefined, { 
+          currentHeight, 
+          currentWidth 
+        });
+      } else {
+        // Closing menu - send close message
+        if (initialHeight !== null) {
+          const currentWidth = window.innerWidth;
+          sendMessageToSandBox(true, "", TYPE_NAVBAR_MENU_CLOSE, undefined, { 
+            initialHeight,
+            currentWidth 
+          });
+          setInitialHeight(null);
+        }
+      }
+      
+      return willOpen;
+    });
   };
 
   const handleMenuItemClick = (option: TabType) => {
-    setShowMenu(false);
+    handleMenuClose(); // Close menu and restore window height
     handleSelect(option);
+  };
+
+  const handleRefreshBalance = async () => {
+    if (!gottenKey || isRefreshing) return;
+    
+    setIsRefreshing(true);
+    try {
+      const response = await getBalance(gottenKey);
+      if (response.success && typeof response.msg === 'number') {
+        // Update session storage via backend
+        sendMessageToSandBox(true, String(response.msg), TYPE_SET_BALANCE);
+        // Update UI state via context
+        setBalance(() => response.msg as number);
+        // Trigger balance update message to sync everything
+        sendMessageToSandBox(true, "", TYPE_GET_BALANCE);
+      }
+    } catch (error) {
+      console.error('Error refreshing balance:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   return (
@@ -112,18 +193,34 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab }) => {
           {TEXT_TO_IMAGE_TAB}
         </span>
       </div>
-      <div 
-        className="hamburger-menu" 
-        onClick={handleMenuClick}
-        tabIndex={4}
-        role="button"
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleMenuClick();
-          }
-        }}
-      >
+      <div className="navbar-right">
+        <button
+          className="refresh-balance-btn"
+          onClick={handleRefreshBalance}
+          disabled={!gottenKey || isRefreshing}
+          title="Refresh balance"
+          tabIndex={4}
+        >
+          <IconRefresh 
+            width={14} 
+            height={14} 
+            fill="currentColor"
+            className={isRefreshing ? 'spinning' : ''}
+          />
+        </button>
+        <div 
+          ref={ref}
+          className="hamburger-menu" 
+          onClick={handleMenuClick}
+          tabIndex={5}
+          role="button"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleMenuClick();
+            }
+          }}
+        >
         <div className="hamburger-menu-icon">
           <svg
             width="14"
@@ -138,48 +235,88 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab }) => {
           </svg>
         </div>
         {gottenKey && showMenu && (
-          <div ref={ref} className="hamburger-menu-hidden-content">
+          <div className="hamburger-menu-hidden-content">
+            <div className="sale-section">
+              <span className="sale-text bold">Get 50% off</span>
+              <span className="sale-text "> - Ends soon</span>
+            </div>
+            <div className="credits-section">
+              <div className="credits-header">
+                <span className="credits-label">Credits</span>
+                <span className="credits-usage">
+                  <i className="fa-solid fa-coins"></i>
+                  {balance < 200 ? balance/200 + ' used' : balance }
+                </span>
+              </div>
+              <div className="progress-bar">
+                <div className="progress-fill" style={{ width: `${(balance / 200) * 100}%` }}></div>
+              </div>
+              <button className="upgrade-plan-btn" onClick={() => window.open(PRICING, "_blank")}>
+                Upgrade plan
+              </button>
+              <button className="buy-credits-btn" onClick={() => window.open(PRICING, "_blank")}>
+                Buy credits
+              </button>
+            </div>
+
             <span 
-              onClick={() => handleMenuItemClick(TabType.SET_API_KEY)}
-              tabIndex={5}
-              role="button"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleMenuItemClick(TabType.SET_API_KEY);
-                }
-              }}
-            >
-              Set API Key
-            </span>
-            <span 
-              onClick={() => handleMenuItemClick(TabType.ACCOUNT)}
+              className="menu-item"
+              onClick={() => handleMenuItemClick(TabType.WELCOME)}
               tabIndex={6}
               role="button"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleMenuItemClick(TabType.ACCOUNT);
-                }
-              }}
             >
-              Account Balance
+           <IconHomeOutline fill="#FFFFFF" />
+           <span>Home</span>
             </span>
             <span 
-              onClick={() => window.open(HELP_CENTER, "_blank")}
+              className="menu-item"
+              onClick={() => handleMenuItemClick(TabType.SET_API_KEY)}
               tabIndex={7}
               role="button"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  window.open(HELP_CENTER, "_blank");
-                }
-              }}
             >
-              Support
+              <IconUnlockOutline fill="#FFFFFF" />
+              <span>Set API key</span>
+            </span>
+            <span 
+              className="menu-item"
+              onClick={() => handleMenuItemClick(TabType.GUIDE)}
+              tabIndex={8}
+              role="button"
+            >
+              <IconBookOpen fill="#FFFFFF" />
+              <span>Guide</span>
+            </span>
+            <span 
+              className="menu-item"
+              onClick={() => window.open(HELP_CENTER, "_blank")}
+              tabIndex={9}
+              role="button"
+            >
+              <IconFeedback fill="#FFFFFF" />
+              <span>Feedback</span>
+            </span>
+            <span 
+              className="menu-item"
+              onClick={() => window.open(SUPPORT, "_blank")}
+              tabIndex={10}
+              role="button"
+            >
+              <IconSupport fill="#FFFFFF" />
+              <span>Support</span>
+            </span>
+            <span 
+              className="menu-item account-item"
+              onClick={() => handleMenuItemClick(TabType.ACCOUNT)}
+              tabIndex={11}
+              role="button"
+            >
+              <IconAccounts fill="#FFFFFF" />
+              <span>Account</span>
+              <span className="account-badge">FREE</span>
             </span>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

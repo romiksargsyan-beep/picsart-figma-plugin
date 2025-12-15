@@ -50,7 +50,8 @@ export const ASPECT_RATIO_DIMENSIONS = {
 
 export const PRESET_TAGS = [
   "Ads", 
-  "Landscape"
+  "Landscape",
+  "Popular cat"
 ] as const;
 
 export const DEFAULT_STYLE = "Pop Art" as const;

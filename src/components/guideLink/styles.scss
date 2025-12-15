@@ -1,0 +1,65 @@
+@use "@styles/variables" as *;
+@use "@styles/colors" as *;
+
+.guide-link-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    
+    &:hover {
+        opacity: 0.9;
+    }
+    
+    .guide-link-text {
+        font-family: 'Inter';
+        font-style: normal;
+        font-weight: 500;
+        font-size: 11px;
+        line-height: 14px;
+        letter-spacing: 0.01em;
+        color: #333333;
+        text-decoration: none;
+    }
+    .guide-link-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        svg{
+            width: 16px;
+            height: 16px;
+            margin: auto;
+        }
+    }
+}
+.figma-light {
+    .guide-link-container {
+        .guide-link-text {
+            color: #333333;
+        }
+        .guide-link-icon {
+            background-color: #F2F2F2;
+        }
+    }
+}
+.figma-dark {
+    .guide-link-container {
+
+        .guide-link-text {
+            color: #E0E0E0;
+        }
+        .guide-link-icon {
+            background-color: #262626;
+        }
+    }
+}

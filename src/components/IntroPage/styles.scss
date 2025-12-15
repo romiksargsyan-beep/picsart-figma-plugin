@@ -2,112 +2,337 @@
 @use "@styles/colors" as *;
 
 .intro-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  border-radius: 8px;
   .container {
     padding: 12px;
-    gap: $gap-large;
+    gap: 12px;
     display: flex;
     flex-direction: column;
-  }
-}
-
-.figma-light {
-  .intro-page {
+    height: 100%;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: $gap-large;
+    gap: 12px;
     width: 100%;
-    overflow: hidden;
-    background-color: rgba($color: #520be51a, $alpha: 0.1);
-    border-radius: 4px;
+    height: 100%;
+    overflow-y: auto;
+    border-radius: 8px;
 
     .text-container {
-      gap: $gap-large;
+      gap: 10px;
       display: flex;
       flex-direction: column;
       width: 100%;
+      
+      .breadcrumb {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding: 0px;
+        gap: 8px;
+        height: 20px;
 
-      .intro-text {
-        margin: 0;
-        color: $light-color-option-active;
-        font-family: "Inter";
-        font-weight: 500;
-        font-size: 11px;
-        letter-spacing: 0.16px;
+        .number {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          width: 20px;
+          height: 20px;
+          border-radius: 18px;
+          flex: none;
+          order: 0;
+          flex-grow: 0;
+
+          span {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 600;
+            font-size: 11px;
+            line-height: 13px;
+            text-align: center;
+          }
+        }
+
+        .breadcrumb-text {
+          font-family: 'Inter';
+          font-style: normal;
+          font-weight: 500;
+          font-size: 11px;
+          line-height: 13px;
+          flex: none;
+          order: 1;
+          flex-grow: 0;
+        }
       }
+
       .intro-href {
-        text-decoration: none;
-        color: $color-href-light-text;
+        text-decoration: underline;
+        font-weight: 500;
       }
+    }
+
+    img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 8px 0;
     }
 
     .input-btn-container {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 8px;
       width: 100%;
+  
+      .insert-api-key-title {
+        margin: 0;
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 700;
+        font-size: 12px;
+        line-height: 14px;
+        letter-spacing: 0.01em;
+      }
 
       .input-block {
+        gap: 10px;
         display: flex;
         flex-direction: column;
-        gap: $gap-large;
+        gap: 10px;
         width: 100%;
 
         .keyset-input {
           color: $dark-color-option-active;
           font-family: "Inter";
-          font-weight: 500;
+          font-weight: 400;
           font-size: 11px;
-          letter-spacing: 0.16px;
-          padding: $padding-main;
+          line-height: 14px;
+          letter-spacing: 0.01em;
+          padding: 0px 8px;
           height: 32px;
           width: 100%;
-          border: 1px solid #cbcbcb;
-          border-radius: 8px;
-          color: #333333 !important;
-          transition: background 0.3s ease, border-color 0.3s ease,
-            color 0.3s ease;
-          cursor: pointer;
-
-          &:hover {
-            border: 1px solid #6929d1;
-            box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.1);
-          }
-
+          border: none;
+          border-radius: 6px;
+          background: #FFFFFF;
+          box-sizing: border-box;
+          display: flex;
+          align-items: center;
           &:focus {
-            border: 1px solid #6929d1;
-            box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.2);
             outline: none;
+          }
+        }
+        .error-text {
+          font-family: "Inter";
+          font-size: 10px;
+          line-height: 12px;
+          margin-top: -8px;
+          .error-link {
+            text-decoration: underline;
+            font-weight: 500;
           }
         }
 
         .keyset-btn {
-          padding: 6px 12px;
-          height: 32px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          padding: 8px 16px;
+          gap: 10px;
+          height: 30px;
           width: 100%;
-          font-size: 12px;
-          border: 1px solid #6929d1;
-          border-radius: 32px;
-          background: #6929d1;
-          color: #ffffff;
-          transition: background 0.3s ease, border-color 0.3s ease,
-            color 0.3s ease;
+          font-family: "Inter";
+          font-weight: 500;
+          font-size: 11px;
+          line-height: 14px;
+          letter-spacing: 0.01em;
+          text-align: center;
+          border: none;
+          border-radius: 6px;
           cursor: pointer;
+          box-sizing: border-box;
+          transition: background 0.2s ease;
+
+        }
+
+        .disabled-btn {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+
+      .key-learn-more {
+
+        font-family: 'Inter';
+        font-style: normal;
+        font-weight: 500;
+        font-size: 11px;
+        line-height: 14px;
+        letter-spacing: 0.01em;
+        text-decoration-line: underline;
+
+      }
+    }
+    .header {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0px;
+      gap: 16px;
+      width: 100%;
+      max-width: 272px;
+      min-height: 28px;
+
+      h2 {
+        margin: 0;
+        font-family: 'Inter';
+        font-style: normal;
+        font-weight: 700;
+        font-size: 14px;
+        line-height: 14px;
+        letter-spacing: 0.01em;
+        flex: none;
+        order: 0;
+        flex-grow: 0;
+      }
+
+      .icon {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        padding: 6px;
+        gap: 4px;
+        width: 28px;
+        height: 28px;
+        border-radius: 24px;
+        flex: none;
+        order: 1;
+        flex-grow: 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        &:active {
+          transform: scale(0.95);
+        }
+
+        i {
+          width: 16px;
+          height: 16px;
+          font-size: 16px;
+          flex: none;
+          order: 0;
+          flex-grow: 0;
+        }
+      }
+    }
+  }
+}
+
+.figma-light {
+  .intro-page {
+    background-color: #E9EEFB;
+    .header {
+      h2 {
+        color: #333333;
+      }
+
+      .icon {
+        background: #FCFCFC;
+      }
+    }
+    .text-container {
+      .breadcrumb {
+
+        .number {
+          background: #000000;
+          span {
+            color: #FFFCF8;
+          }
+        }
+
+        .breadcrumb-text {
+          color: #4C4C4C;
+        }
+      }
+
+      .intro-href {
+        text-decoration: underline;
+        color: #4C4C4C;
+        font-weight: 500;
+      }
+    }
+    .input-btn-container {  
+      .insert-api-key-title {
+        color: #333333;
+      }
+      .input-block {
+        .keyset-input {
+          color: $dark-color-option-active;
+          background: #FFFFFF;
+          color: #000000;
+          &::placeholder {
+            color: #999999;
+          }
+
+          &:focus {
+            outline: none;
+          }
+        }
+
+        .error-border {
+          border-color: #FF3B30 !important;
+          color: #FF3B30 !important;
+        }
+
+        .error-text {
+          color: #666666;
+          .error-link {
+            text-decoration: underline;
+            font-weight: 500;
+            color: #4C4C4C;
+
+
+          }
+        }
+
+        .keyset-btn {
+          background: #5A00EE;
+          color: #FFFFFF;
+          cursor: pointer;
+          box-sizing: border-box;
+          transition: background 0.2s ease;
 
           &:hover {
-            border: 1px solid #6929d1;
-            background: #f3ebf3;
-            color: #6929d1;
+            background: #4A00D0;
+          }
+
+          &:active {
+            background: #3A00B0;
+          }
+        }
+
+        .disabled-btn {
+          opacity: 0.5;
+          cursor: not-allowed;
+          background-color: #5A00EE;
+
+          &:hover {
+            background: #5A00EE;
           }
         }
       }
 
       .key-learn-more {
-        font-family: "Inter";
-        font-weight: 500;
-        font-size: 11px;
-        letter-spacing: 0.16px;
-        color: #e543aa;
-        text-decoration: none;
+        color: #737373;
       }
     }
   }
@@ -115,104 +340,92 @@
 
 .figma-dark {
   .intro-page {
-    display: flex;
-    flex-direction: column;
-    gap: $gap-large;
-    width: 100%;
-    overflow: hidden;
-    background-color: rgba($color: #2c19544d, $alpha: 0.3);
-    border-radius: 4px;
+    background-color: #2B2B2B;
 
-    .text-container {
-      gap: $gap-large;
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-
-      .intro-text {
-        margin: 0;
-        color: $dark-color-option-active;
-        font-family: "Inter";
-        font-weight: 500;
-        font-size: 11px;
-        letter-spacing: 0.16px;
+    .header {
+      h2 {
+        color: #ffffff;
       }
-      .intro-href {
-        text-decoration: none;
-        color: $color-href-dark-text;
+
+      .icon {
+        background: #3C3C3C;
+        svg {
+          fill: #FFFFFF;
+        }
       }
     }
 
+    .text-container {
+      
+      .breadcrumb {
+
+        .number {
+          background: #000000;
+          span {
+            color: #FFFFFF;
+          }
+        }
+
+        .breadcrumb-text {
+          color: #E0E0E0;
+        }
+      }
+
+      .intro-href {
+        text-decoration: underline;
+        color: #E0E0E0;
+        font-weight: 500;
+      }
+    }
     .input-btn-container {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      width: 100%;
+      .insert-api-key-title {
+        color: #ffffff;
+      }
 
       .input-block {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        width: 100%;
-
         .keyset-input {
-          color: #ffffff;
-          font-family: "Inter";
-          font-weight: 500;
-          font-size: 11px;
-          letter-spacing: 0.16px;
-          padding: $padding-main;
-          height: 32px;
-          width: 100%;
-          border: 1px solid #cbcbcb;
-          border-radius: 8px;
-          background: #383838 !important;
-          color: #ffffff !important;
-          transition: background 0.3s ease, border-color 0.3s ease,
-            color 0.3s ease;
-          cursor: pointer;
-
-          &:hover {
-            border: 1px solid #6929d1;
-            box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.1);
+          background: #3C3C3C;
+          color: #B3B3B3;
+          &::placeholder {
+            color: #B3B3B3;
           }
 
           &:focus {
-            border: 1px solid #6929d1;
-            box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.2);
             outline: none;
           }
         }
 
-        .keyset-btn {
-          padding: 6px 12px;
-          height: 32px;
-          width: 100%;
-          font-size: 12px;
-          border: 1px solid #6929d1;
-          border-radius: 32px;
-          background: #6929d1;
-          color: #ffffff;
-          transition: background 0.3s ease, border-color 0.3s ease,
-            color 0.3s ease;
-          cursor: pointer;
+        .error-border {
+          border-color: #FF453A !important;
+          color: #FF453A !important;
+        }
 
-          &:hover {
-            border: 1px solid #6929d1;
-            background: #f3ebf3;
-            color: #6929d1;
+        .error-text {
+          color: #666666;
+          .error-link {
+            text-decoration: underline;
+            font-weight: 500;
+            color: #4C4C4C;
           }
+        }
+
+        .keyset-btn {
+          background: #BD99F8;
+          color: #000000;
+        }
+
+        .disabled-btn {
+          opacity: 0.5;
+          cursor: not-allowed;
+          background-color: #BD99F8;
+          color: #000000;
         }
       }
 
       .key-learn-more {
-        color: $dark-color-option-active;
-        font-family: "Inter";
-        font-weight: 500;
-        font-size: 11px;
-        letter-spacing: 0.16px;
-        color: #f40bf4;
-        text-decoration: none;
+        
+        color: #B3B3B3;
+        ;
       }
     }
   }

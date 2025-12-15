@@ -2,7 +2,6 @@ import ImageProcessor from "@services/ImageProcessor";
 import { sendImageSelectionStatus } from "@services/ImageProcessor";
 import AccountController from "../controllers/AccountController";
 import SupportController from "../controllers/SupportController";
-import GenerateImageController from "../controllers/GenerateImageController";
 import CustomSessionStorage from "./CustomSessionStorage";
 import {
   TYPE_IMAGEBYTES,
@@ -19,51 +18,22 @@ import {
   TAB_SUPPORT,
   TAB_GENERATE_IMAGE,
   TAB_SET_API_KEY,
+  TAB_WELCOME,
   TYPE_KEY,
   TYPE_TAB,
+  WIDGET_WIDTH,
   WIDGET_HEIGHT_WITH_KEY,
   WIDGET_HEIGHT_WITHOUT_KEY,
   WIDGET_HEIGHT_UPSCALE_WITH_KEY,
   WIDGET_HEIGHT_UPSCALE_WITHOUT_KEY,
+  WIDGET_HEIGHT_GENERATE_IMAGE,
+  WIDGET_HEIGHT_WELCOME,
   TYPE_SET_BALANCE,
   TYPE_GET_BALANCE,
+  TYPE_UPLOADED_IMAGE,
+  TYPE_NAVBAR_MENU_OPEN,
 } from "@constants/index";
 import { getBalance } from "@api/index";
-
-
-// Helper function to reduce code duplication in tab switching
-const showUIForTab = (apiKey: string, height: number, tabValue: string, includeImageSelection = true) => {
-  figma.showUI(__html__, {
-    visible: true,
-    themeColors: true,
-    height,
-  });
-
-  setTimeout(() => {
-    const sessionStorage: CustomSessionStorage = CustomSessionStorage.getInstance();
-
-    if (apiKey && !sessionStorage.getCurrentSession()) {
-      getBalance(apiKey).then((balance) => {
-        sessionStorage.setBalance(balance.msg as number);
-        sessionStorage.setCurrentSession();
-      });
-    }
-    figma.ui.postMessage({
-      type: TYPE_KEY,
-      payload: apiKey,
-    });
-    
-    if (includeImageSelection) {
-      sendImageSelectionStatus();
-    }
-    
-    figma.ui.postMessage({
-      type: TYPE_TAB,
-      payload: tabValue,
-    });
-    
-  }, 400);
-};
 
 // Mapping from TAB constants to UI TabType enum values
 const getTabUIValue = (tabConstant: string): string => {
@@ -80,6 +50,8 @@ const getTabUIValue = (tabConstant: string): string => {
       return "Account Balance";
     case TAB_SUPPORT:
       return "Support";
+    case TAB_WELCOME:
+      return "Welcome";
     default:
       return "Remove BG";
   }
@@ -90,12 +62,29 @@ export const setMessageListeners = (figma : PluginAPI) => {
     if (response.success) {
       if (response.type === TYPE_CLOSE_PLUGIN) figma.closePlugin();
       if (response.type === TYPE_NOTIFY) figma.notify(response.msg);
+      if (response.type === "RESIZE_WINDOW") {
+        figma.ui.resize(response.width, response.height);
+      }
       if (response.type === TYPE_IMAGEBYTES) {
-        const res = await ImageProcessor.setFetchedImage(
-          response.msg,
-          response.scaleFactor
-        );
-        figma.notify(res);
+        // Handle both array (multiple images) and single image
+        if (Array.isArray(response.msg)) {
+          // Multiple images with nodeId mapping
+          await ImageProcessor.setMultipleFetchedImages(response.msg);
+          // Message notification is handled inside setMultipleFetchedImages
+        } else {
+          // Legacy: single image - convert to array format
+          const selectedNodes = figma.currentPage.selection;
+          if (selectedNodes.length > 0) {
+            const processedImages = [{
+              nodeId: selectedNodes[0].id,
+              imageBytes: response.msg,
+              scaleFactor: response.scaleFactor
+            }];
+            await ImageProcessor.setMultipleFetchedImages(processedImages);
+          } else {
+            figma.notify("No node selected");
+          }
+        }
       }
 
       if (response.type === TYPE_GENERATED_IMAGES) {
@@ -106,34 +95,84 @@ export const setMessageListeners = (figma : PluginAPI) => {
         figma.notify(res);
       }
 
+      if (response.type === TYPE_UPLOADED_IMAGE) {
+        const res = await ImageProcessor.addUploadedProcessedImage(
+          response.imageBytes,
+          response.toolName
+        );
+        figma.notify(res);
+      }
+
       if (response.type === TYPE_SWITCH_TAB) {
         // Small delay to ensure any pending operations complete before switching
         setTimeout(async () => {
           try {
             const apiKey = await figma.clientStorage.getAsync(API_KEY_NAME);
+            
+            // Always show UI first (don't recreate it)
+            figma.ui.show();
+            
+            const sessionStorage: CustomSessionStorage = CustomSessionStorage.getInstance();
+            
+            // Update balance if we have an API key and no current session
+            if (apiKey && !sessionStorage.getCurrentSession()) {
+              getBalance(apiKey).then((balance) => {
+                sessionStorage.setBalance(balance.msg as number);
+                sessionStorage.setCurrentSession();
+                figma.ui.postMessage({
+                  type: TYPE_GET_BALANCE,
+                  payload: sessionStorage.getBalance(),
+                });
+              });
+            }
+            
+            // Send API key to UI first
+            figma.ui.postMessage({
+              type: TYPE_KEY,
+              payload: apiKey || "",
+            });
+            
             switch (response.tab) {
               case TAB_REMOVE_BACKGROUND:
-                showUIForTab(
-                  apiKey, 
-                  apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY,
-                  getTabUIValue(TAB_REMOVE_BACKGROUND)
-                );
+                figma.ui.resize(WIDGET_WIDTH, apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY);
+                sendImageSelectionStatus();
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_REMOVE_BACKGROUND),
+                });
                 break;
                 
               case TAB_UPSCALE:
-                showUIForTab(
-                  apiKey,
-                  apiKey ? WIDGET_HEIGHT_UPSCALE_WITH_KEY : WIDGET_HEIGHT_UPSCALE_WITHOUT_KEY,
-                  getTabUIValue(TAB_UPSCALE)
-                );
+                figma.ui.resize(WIDGET_WIDTH, apiKey ? WIDGET_HEIGHT_UPSCALE_WITH_KEY : WIDGET_HEIGHT_UPSCALE_WITHOUT_KEY);
+                sendImageSelectionStatus();
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_UPSCALE),
+                });
+                break;
+                
+              case TAB_GENERATE_IMAGE:
+                figma.ui.resize(WIDGET_WIDTH, WIDGET_HEIGHT_GENERATE_IMAGE);
+                sendImageSelectionStatus();
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_GENERATE_IMAGE),
+                });
+                // Update balance for Generate Image
+                if (apiKey) {
+                  figma.ui.postMessage({
+                    type: TYPE_GET_BALANCE,
+                    payload: sessionStorage.getBalance(),
+                  });
+                }
                 break;
                 
               case TAB_SET_API_KEY:
-                showUIForTab(
-                  apiKey,
-                  apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY,
-                  getTabUIValue(TAB_SET_API_KEY)
-                );
+                figma.ui.resize(WIDGET_WIDTH, apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY);
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_SET_API_KEY),
+                });
                 break;
                 
               case TAB_ACCOUNT:
@@ -144,17 +183,22 @@ export const setMessageListeners = (figma : PluginAPI) => {
                 SupportController();
                 break;
                 
-              case TAB_GENERATE_IMAGE:
-                GenerateImageController();
+              case TAB_WELCOME:
+                figma.ui.resize(WIDGET_WIDTH, WIDGET_HEIGHT_WELCOME);
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_WELCOME),
+                });
                 break;
                 
               default:
                 // Fallback to remove background
-                showUIForTab(
-                  apiKey,
-                  apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY,
-                  getTabUIValue(TAB_REMOVE_BACKGROUND)
-                );
+                figma.ui.resize(WIDGET_WIDTH, apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY);
+                sendImageSelectionStatus();
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_WELCOME),
+                });
             }
           } catch (error) {
             console.error('Error during tab switch:', error);
@@ -163,6 +207,38 @@ export const setMessageListeners = (figma : PluginAPI) => {
         }, 100);
         
         return; // Exit early to avoid other processing
+      }
+
+      if (response.type === "OPEN_GUIDE") {
+        // Get actual Figma viewport dimensions
+        const viewport = figma.viewport.bounds;
+        
+        // Set constraints for guide window
+        const minWidth = 800;
+        const minHeight = 600;
+        const maxWidth = 1200;
+        const maxHeight = 700;
+        
+        // Calculate 70% of viewport width and 60% of viewport height
+        // This gives us approximately 1200×700 for larger viewports
+        let targetWidth = viewport.width * 0.7;
+        let targetHeight = viewport.height * 0.6;
+        
+        // Apply min/max constraints
+        targetWidth = Math.max(minWidth, Math.min(maxWidth, targetWidth));
+        targetHeight = Math.max(minHeight, Math.min(maxHeight, targetHeight));
+        
+        // Round to whole pixels
+        targetWidth = Math.round(targetWidth);
+        targetHeight = Math.round(targetHeight);
+        
+        // Resize the plugin window
+        figma.ui.resize(targetWidth, targetHeight);
+      }
+      
+      if (response.type === "CLOSE_GUIDE") {
+        // Restore to standard plugin size
+        figma.ui.resize(320, 300);
       }
 
       if (response.type === TYPE_SET_KEY) {
@@ -185,6 +261,17 @@ export const setMessageListeners = (figma : PluginAPI) => {
           type: TYPE_GET_BALANCE,
           payload: sessionStorage.getBalance(),
         });
+      }
+
+      if (response.type === TYPE_NAVBAR_MENU_OPEN) {
+        // Get the initial height from the UI and expand to 450 if needed
+        const currentHeight = response.currentHeight || 300;
+        const currentWidth = response.currentWidth || 320;
+        
+        // If current height is less than 450px, expand to 450px
+        if (currentHeight < 450) {
+          figma.ui.resize(currentWidth, 450);
+        }
       }
     }
   };
