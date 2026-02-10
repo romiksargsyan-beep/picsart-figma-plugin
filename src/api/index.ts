@@ -116,7 +116,6 @@ export const generateImage = async (prompt: string, key: string, options: Genera
         } else if (response.status === 401 && res.message === "token_error") {
             return { success: false, msg: TOKEN_ERR };
         } else {
-            ('esim');
             return { success: false, msg: res.detail || res.message || "Unknown error occurred" };
         }
     } catch (error) {
