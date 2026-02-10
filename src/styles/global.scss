@@ -15,8 +15,8 @@ body {
 }
 
 #root {
-  padding: 16px 16px 16px 16px;
-  height: calc(100vh - 32px); 
+  // padding: 10px 16px 16px 16px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: visible;
@@ -26,7 +26,8 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  height: 105%;
+  justify-content: space-between;
+  height: 100%;
 }
 
 .scrollable-content {

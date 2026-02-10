@@ -85,13 +85,14 @@ export const generateImage = async (prompt: string, key: string, options: Genera
         return { success: false, msg: "Prompt is required" };
     }
 
+    const URL = "https://genai-api.picsart.io/v1/figma/text2image/"
     try {
-        const response = await fetch(GENAIURL + GENERATEIMAGE, {
+        const response = await fetch(URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 [HEADERAPI]: key,
-                "X-Picsart-Plugin": "Figma",
+                "X-Picsart-Plugin": "Figma"
             },
             body: JSON.stringify({
                 prompt,
@@ -101,12 +102,11 @@ export const generateImage = async (prompt: string, key: string, options: Genera
                 count: options.count || 1,
                 style: options.style,
             }),
-        })
+        });
         // Extract credits from response header
         const updatedCredits = extractCreditsFromResponse(response);
         const res: GenerateImageResponse = await response.json();
-        
-        if (response.status === 202 && res.status === "ACCEPTED") {
+        if (response.status === 202) {
             return {
                 success: true,
                 msg: "Image generation started",
@@ -116,6 +116,7 @@ export const generateImage = async (prompt: string, key: string, options: Genera
         } else if (response.status === 401 && res.message === "token_error") {
             return { success: false, msg: TOKEN_ERR };
         } else {
+            ('esim');
             return { success: false, msg: res.detail || res.message || "Unknown error occurred" };
         }
     } catch (error) {
@@ -149,8 +150,8 @@ export const checkGenerateImageStatus = async (inferenceId: string, key: string)
                 };
             }
         }
-        
-        return { status: res.status, msg: res.status };
+        const imageUrls = res.data?.map(img => img.url) || [];
+        return { status: res.status, msg: res.status, imageUrls: imageUrls };
     } catch (error) {
         return { status: "error", msg: "Failed to check status" };
     }
@@ -206,7 +207,7 @@ export const removeBackgroundApi = async (imageBytes: Uint8Array, key: string) =
 
         const response = await customFetch(PICSARTURL + REMOVEBG, {
             method: "POST",
-            headers: { [HEADERAPI]: key },
+            headers: { [HEADERAPI]: key, "origin": "https://picsart.com" },
             body: formData,
         });
 

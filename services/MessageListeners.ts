@@ -19,6 +19,7 @@ import {
   TAB_GENERATE_IMAGE,
   TAB_SET_API_KEY,
   TAB_WELCOME,
+  TAB_GUIDE,
   TYPE_KEY,
   TYPE_TAB,
   WIDGET_WIDTH,
@@ -28,10 +29,12 @@ import {
   WIDGET_HEIGHT_UPSCALE_WITHOUT_KEY,
   WIDGET_HEIGHT_GENERATE_IMAGE,
   WIDGET_HEIGHT_WELCOME,
+  WIDGET_WIDTH_GUIDE,
+  WIDGET_HEIGHT_GUIDE,
   TYPE_SET_BALANCE,
   TYPE_GET_BALANCE,
   TYPE_UPLOADED_IMAGE,
-  TYPE_NAVBAR_MENU_OPEN,
+  // TYPE_NAVBAR_MENU_OPEN,
 } from "@constants/index";
 import { getBalance } from "@api/index";
 
@@ -52,6 +55,8 @@ const getTabUIValue = (tabConstant: string): string => {
       return "Support";
     case TAB_WELCOME:
       return "Welcome";
+    case TAB_GUIDE:
+      return "Guide";
     default:
       return "Remove BG";
   }
@@ -191,6 +196,14 @@ export const setMessageListeners = (figma : PluginAPI) => {
                 });
                 break;
                 
+              case TAB_GUIDE:
+                figma.ui.resize(WIDGET_WIDTH_GUIDE, WIDGET_HEIGHT_GUIDE);
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_GUIDE),
+                });
+                break;
+                
               default:
                 // Fallback to remove background
                 figma.ui.resize(WIDGET_WIDTH, apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY);
@@ -263,16 +276,16 @@ export const setMessageListeners = (figma : PluginAPI) => {
         });
       }
 
-      if (response.type === TYPE_NAVBAR_MENU_OPEN) {
-        // Get the initial height from the UI and expand to 450 if needed
-        const currentHeight = response.currentHeight || 300;
-        const currentWidth = response.currentWidth || 320;
+      // if (response.type === TYPE_NAVBAR_MENU_OPEN) {
+      //   // Get the initial height from the UI and expand to 450 if needed
+      //   const currentHeight = response.currentHeight || 300;
+      //   const currentWidth = response.currentWidth || 320;
         
-        // If current height is less than 450px, expand to 450px
-        if (currentHeight < 450) {
-          figma.ui.resize(currentWidth, 450);
-        }
-      }
+      //   // If current height is less than 440px, expand to 440px
+      //   if (currentHeight < 450) {
+      //     figma.ui.resize(currentWidth, 450);
+      //   }
+      // }
     }
   };
 };

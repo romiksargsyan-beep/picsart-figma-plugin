@@ -14,6 +14,7 @@ import { REMOVE_BACKGROUND_GUIDE } from "../../ui_constants/guideData";
 import "./styles.scss";
 import type { FigmaImageData, ProcessedImageData } from "../../../services/ImageProcessor";
 import GuideLink from "@components/guideLink";
+import Credits from "@components/Credits/Credits";
 const imageGrey = "https://cdn-cms-uploads.picsart.com/cms-uploads/aa66b7ea-10ad-45f6-a779-1a477914d0be.png";
 const imageBlue = "https://cdn-cms-uploads.picsart.com/cms-uploads/d125dac5-9b52-4d94-b255-09f6966cae66.png";
 
@@ -267,6 +268,7 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
       </div>
 
       <GuideLink text="View remove background guide" onClick={() => setShowGuide(true)} />
+      <Credits />
     </div>
   );
 };

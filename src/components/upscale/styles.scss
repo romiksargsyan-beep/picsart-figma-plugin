@@ -1,9 +1,11 @@
 
 .upscale-container {
-  margin-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  padding: 16px 16px 16px 16px;
+  justify-content: space-between;
+  height: 100%;
+  gap: 11px;
 
   .upload-area {
     box-sizing: border-box;

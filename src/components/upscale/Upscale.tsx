@@ -17,6 +17,7 @@ import type { FigmaImageData, ProcessedImageData } from "../../../services/Image
 import "./styles.scss";
 import GuideLink from "@components/guideLink";
 import { IconInfoOutline } from '@picsart/design-system/foundation/icons/IconInfoOutline';
+import Credits from "@components/Credits/Credits";
 
 const imageGrey = "https://cdn-cms-uploads.picsart.com/cms-uploads/aa66b7ea-10ad-45f6-a779-1a477914d0be.png";
 const imageBlue = "https://cdn-cms-uploads.picsart.com/cms-uploads/d125dac5-9b52-4d94-b255-09f6966cae66.png";
@@ -264,8 +265,10 @@ const Upscale: React.FC<UpscaleProps> = ({
           </div>
           <Selector onChange={handleOnChange} options={options} text="2" tabIndex={8} />
         </div>
+
         <Button  type={btnTpe} cb={cb} tabIndex={9} />
         <GuideLink text="View upscale guide" onClick={() => setShowGuide(true)} />
+        <Credits />
       </>
       
       {loading && (

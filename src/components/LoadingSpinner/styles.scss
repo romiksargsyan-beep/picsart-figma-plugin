@@ -7,7 +7,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: rgba(0, 0, 0, 0.2);
     z-index: 9999;
     display: flex;
     justify-content: center;
@@ -19,7 +19,7 @@
     height: 48px;
     border-radius: 50%;
     border: 5px solid transparent;
-    border-top-color: $color-main-text;
+    border-top-color: #FFFFFF;
     animation: loading 1s linear infinite; 
     position: relative;
   }

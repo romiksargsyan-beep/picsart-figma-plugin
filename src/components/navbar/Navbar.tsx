@@ -21,12 +21,14 @@ import {
   TYPE_SET_BALANCE,
   TYPE_GET_BALANCE,
 } from "@constants/index";
+import { IconRows } from '@picsart/design-system/foundation/icons/IconRows';
 
 interface Props {
   gottenKey: string;
   tab: TabType;
   balance?: number;
 }
+import { IconCoins } from '@picsart/design-system/foundation/icons/IconCoins';
 import { IconHomeOutline } from '@picsart/design-system/foundation/icons/IconHomeOutline';   
 import { IconUnlockOutline } from '@picsart/design-system/foundation/icons/IconUnlockOutline';
 import { IconBookOpen } from '@picsart/design-system/foundation/icons/IconBookOpen';
@@ -144,7 +146,8 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
   return (
     <div className="navbar-container">
       <div className="options-container">
-        <span
+        <div className="options-container-left">
+          <span
           className={`option ${
             tab === TabType.REMOVE_BACKGROUND ? "selected" : ""
           }`}
@@ -159,23 +162,27 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
           }}
         >
           {REMOVE_BG_TAB}
-        </span>
-        <span
-          className={`option ${
-            tab === TabType.UPSCALE ? "selected" : ""
-          }`}
-          onClick={() => handleSelect(TabType.UPSCALE)}
-          tabIndex={2}
-          role="button"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleSelect(TabType.UPSCALE);
-            }
-          }}
-        >
-          {UPSCALE_TAB}
-        </span>
+          </span>
+        </div>
+        <div className="options-container-left">
+          <span
+            className={`option ${
+              tab === TabType.UPSCALE ? "selected" : ""
+            }`}
+            onClick={() => handleSelect(TabType.UPSCALE)}
+            tabIndex={2}
+            role="button"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleSelect(TabType.UPSCALE);
+              }
+            }}
+          >
+            {UPSCALE_TAB}
+          </span>
+        </div>
+        <div className="options-container-left">
         <span
           className={`option ${
             tab === TabType.TEXT_TO_IMAGE ? "selected" : ""
@@ -192,12 +199,14 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
         >
           {TEXT_TO_IMAGE_TAB}
         </span>
+        </div>
       </div>
+
       <div className="navbar-right">
         <button
           className="refresh-balance-btn"
           onClick={handleRefreshBalance}
-          disabled={!gottenKey || isRefreshing}
+          disabled={isRefreshing}
           title="Refresh balance"
           tabIndex={4}
         >
@@ -222,30 +231,21 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
           }}
         >
         <div className="hamburger-menu-icon">
-          <svg
-            width="14"
-            height="12"
-            viewBox="0 0 14 12"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M14 0H0V1H14V0Z" fill="#333333" />
-            <path d="M0 5.5H14V6.5H0V5.5Z" fill="#333333" />
-            <path d="M0 11H14V12H0V11Z" fill="#333333" />
-          </svg>
+          <IconRows width={12} height={12} />
         </div>
         {gottenKey && showMenu && (
           <div className="hamburger-menu-hidden-content">
             <div className="sale-section">
               <span className="sale-text bold">Get 50% off</span>
-              <span className="sale-text "> - Ends soon</span>
+              <span className="sale-text "> - Ends soon!</span>
             </div>
             <div className="credits-section">
               <div className="credits-header">
                 <span className="credits-label">Credits</span>
                 <span className="credits-usage">
                   <i className="fa-solid fa-coins"></i>
-                  {balance < 200 ? balance/200 + ' used' : balance }
+                  {/* {balance < 200 ? balance/200 + ' used' : balance } */}
+                  <IconCoins fill="#FFFFFF" width={10} height={10} /> {balance + '/200' + ' used'}
                 </span>
               </div>
               <div className="progress-bar">
@@ -312,7 +312,6 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
             >
               <IconAccounts fill="#FFFFFF" />
               <span>Account</span>
-              <span className="account-badge">FREE</span>
             </span>
           </div>
         )}

@@ -1,95 +1,128 @@
 @use "@styles/variables" as *;
 @use "@styles/colors" as *;
+.navbar-container {
+  position: relative;
+  width: "100%";
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px 0px 16px;
+
+  .options-container {
+    display: flex;
+    gap: 8px;
+
+    .option {
+      cursor: pointer;
+      color: $light-color-navbar-text-deactive;
+      font-family: "Inter";
+      font-weight: 600;
+      line-height: 14px;
+      font-size: 11px;
+      letter-spacing: 0.16px;
+    }
+
+    .selected {
+      color: $light-color-navbar-text-active;
+    }
+  }
+
+  .navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .refresh-balance-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #666666;
+    transition: all 0.2s ease;
+    border-radius: 4px;
+
+    &:hover:not(:disabled) {
+      background-color: #f0f0f0;
+      color: #333333;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.3s ease;
+    }
+
+    svg.spinning,
+    .spinning svg {
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .hamburger-menu {
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 31px;
+    height: 31px;
+    border-radius: 6px;
+  }
+}
 
 .figma-light {
   .navbar-container {
-    position: relative;
-    width: "100%";
-    height: 32px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
     .options-container {
-      display: flex;
-      gap: 16px;
-
-      .option {
-        cursor: pointer;
-        color: $light-color-option-deactive;
-        font-family: "Inter";
-        font-weight: 600;
-        font-size: 11px;
-        letter-spacing: 0.16px;
+      .option {    
+        color: $light-color-navbar-text-deactive;
       }
 
       .selected {
-        color: $light-color-option-active;
+        color: $light-color-navbar-text-active;
       }
     }
 
     .navbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      margin-left: 13px;
     }
 
     .refresh-balance-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: none;
       background: transparent;
-      cursor: pointer;
       color: #666666;
-      transition: all 0.2s ease;
-      border-radius: 4px;
-
       &:hover:not(:disabled) {
         background-color: #f0f0f0;
         color: #333333;
       }
 
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-
-      svg {
-        width: 14px;
-        height: 14px;
-        transition: transform 0.3s ease;
-      }
-
-      svg.spinning,
-      .spinning svg {
-        animation: spin 1s linear infinite;
-      }
     }
-
-    @keyframes spin {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
     .hamburger-menu {
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background-color: #f5f5f5;
-
-      .hamburger-menu-icon {
-        width: 14px;
-        height: 12px;
+      background-color:#f5f5f5;
+      .hamburger-menu-icon svg path {
+        fill: #000000;
       }
+    }
+    .hamburger-menu {
+      background-color: #f5f5f5;
     }
   }
 }
@@ -97,24 +130,9 @@
 
 .figma-dark {
   .navbar-container {
-    position: relative;
-    width: "100%";
-    height: 32px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
     .options-container {
-      display: flex;
-      gap: 16px;
-
       .option {
-        cursor: pointer;
         color: $dark-color-option-deactive;
-        font-family: "Inter";
-        font-weight: 600;
-        font-size: 11px;
-        letter-spacing: 0.16px;
       }
 
       .selected {
@@ -122,68 +140,18 @@
       }
     }
 
-    .navbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     .refresh-balance-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
       color: #CCCCCC;
-      transition: all 0.2s ease;
-      border-radius: 4px;
-
       &:hover:not(:disabled) {
         background-color: rgba(255, 255, 255, 0.1);
         color: #FFFFFF;
       }
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-
-      svg {
-        width: 14px;
-        height: 14px;
-        transition: transform 0.3s ease;
-      }
-
-      svg.spinning,
-      .spinning svg {
-        animation: spin 1s linear infinite;
-      }
-    }
-
-    @keyframes spin {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
     }
 
     .hamburger-menu {
-      position: relative;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-      .hamburger-menu-icon {
-        width: 14px;
-        height: 12px;
-      }
+      background-color:#262626;
+      padding: 4px;
+      border-radius: 6px;
       .hamburger-menu-icon svg path {
         fill: #FFFFFF;
       }
@@ -192,32 +160,8 @@
 }
 
 .hamburger-menu-hidden-content {
-  .sale-section {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 8px 12px;
-    gap: 10px;
-    height: 29px;
-    border-radius: 8px 8px 0 0;
-    background: linear-gradient(270deg, #E395C5 -42.5%, #5A00EE 100%);
-    text-align: center;
-    .sale-text {
-      font-family: 'Inter';
-      font-style: normal;
-      font-weight: 700;
-      font-size: 11px;
-      line-height: 13px;
-      order: 0;
-      letter-spacing: 0.01em;
-      &.bold {
-        font-weight: 700;
-      }
-    }
-
-  }
   z-index: 9999;
-  min-width: 260px;
+  width: 160px;
   padding: 0;
   position: absolute;
   top: 35px;
@@ -231,14 +175,39 @@
   box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
   max-height: calc(100vh - 70px);
   overflow-y: auto;
+  .sale-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12.5px 0px;
+    gap: 10px;
+    height: 29px;
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(270deg, #E395C5 -42.5%, #5A00EE 100%);
+    text-align: center;
+    .sale-text {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 11px;
+      line-height: 13px;
+      order: 0;
+      letter-spacing: 0.01em;
+      &.bold {
+        font-weight: 700;
+      }
+    }
+
+  }
+
 
   .credits-section {
-    padding: 16px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     border: 1px solid #4C4C4C;
-    margin: 5px;
+    margin: 8px 4px;
     border-radius: 12px;
 
     .credits-header {
@@ -249,22 +218,21 @@
 
       .credits-label {
         font-family: 'Inter';
-        font-weight: 600;
-        font-size: 14px;
+        font-weight: 400;
+        font-size: 11px;
         color: #FFFFFF;
       }
 
       .credits-usage {
         display: flex;
         align-items: center;
-        gap: 6px;
         font-family: 'Inter';
         font-weight: 400;
-        font-size: 12px;
+        font-size: 10px;
         color: #CCCCCC;
 
         i {
-          font-size: 12px;
+          font-size: 10px;
           color: #BD99F8;
         }
       }
@@ -330,20 +298,15 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 36px;
-    padding: 0 16px;
+    height: 28px;
+    padding: 0 12px;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    position: relative;
     border-radius: 6px;
 
-    &:first-of-type {
-      margin-top: 12px;
-    }
-
     svg, i {
-      width: 20px;
-      height: 20px;
+      width: 12px;
+      height: 12px;
       font-size: 18px;
       color: #CCCCCC;
       flex-shrink: 0;

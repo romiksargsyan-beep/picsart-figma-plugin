@@ -158,7 +158,7 @@
   flex-direction: column;
   gap: $gap-large;
   margin-top: 24px;
-
+  padding: 16px 16px 16px 16px;
   .guide-link {
     display: flex;
     align-items: center;
@@ -195,15 +195,13 @@
 
   .input-container {
     width: 100%;
-    padding: 0 8px;
   }
 
   .keyset-input {
     height: 32px;
     box-sizing: border-box;
-    width: 95%;
-    padding: 8px 0;
-    border-bottom: 1px solid #f0f0f0;
+    width: 100%;
+    // border-bottom: 1px solid #f0f0f0;
     font-family: "Inter";
     font-weight: 400;
     font-size: 11px;
@@ -216,10 +214,10 @@
     align-self: stretch;
     order: 0;
     
-    &:hover,
-    &:focus {
-      border-bottom: 2px solid #333333;
-    }
+    // &:hover,
+    // &:focus {
+    //   border-bottom: 2px solid #333333;
+    // }
   }
 }
 

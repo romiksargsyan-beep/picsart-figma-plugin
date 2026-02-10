@@ -17,12 +17,15 @@ import {
   TYPE_SET_BALANCE,
   WIDGET_WIDTH,
   WIDGET_HEIGHT_GENERATE_IMAGE,
+  WIDGET_HEIGHT_GENERATE_IMAGE_WITH_ADVANCED_SETTINGS,
 } from "@constants/index";
 import { Button, LoadingSpinner, GuideWindow } from "@components/index";
 import { GENERATE_IMAGE_GUIDE } from "../../ui_constants/guideData";
 import { BtnType } from "../../types/enums";
 import GuideLink from "@components/guideLink";
 import "./styles.scss";
+import { IconRefresh } from '@picsart/design-system/foundation/icons/IconRefresh';
+import Credits from "@components/Credits/Credits";
 
 interface GenerateImageProps {
   gottenKey: string;
@@ -71,6 +74,23 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
     }
   }, [showAdvancedSettings]);
 
+  // Resize UI when advanced settings toggle
+  useEffect(() => {
+    const newHeight = showAdvancedSettings ? WIDGET_HEIGHT_GENERATE_IMAGE_WITH_ADVANCED_SETTINGS : WIDGET_HEIGHT_GENERATE_IMAGE;
+    
+    parent.postMessage(
+      { 
+        pluginMessage: { 
+          success: true, 
+          type: "RESIZE_WINDOW", 
+          width: WIDGET_WIDTH, 
+          height: newHeight
+        } 
+      },
+      "*"
+    );
+  }, [showAdvancedSettings]);
+
   const pollForCompletion = async (inferenceId: string, key: string, originalPrompt: string) => {
     const maxAttempts = 30; 
     let attempts = 0;
@@ -90,7 +110,7 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
       try {
         const statusResult = await checkGenerateImageStatus(inferenceId, key);
         if (!isPolling) return; 
-        if (statusResult.status === "FINISHED" && statusResult.imageUrls) {
+        if (statusResult.status === "success" && statusResult.imageUrls) {
           isPolling = false;
           const downloadResult = await downloadGeneratedImages(statusResult.imageUrls);
           if (downloadResult.success && downloadResult.images) {
@@ -217,6 +237,17 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
     }
   };
 
+  const handleResetText = () => {
+    setPrompt("");
+    setCurrentPromptIndex(-1);
+    // Focus the textarea after reset
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+      }
+    }, 0);
+  };
+
   let btnType = null;
   let cb = () => {};
   if (gottenKey && !isCreditsInsufficient && prompt.trim()) {
@@ -248,22 +279,39 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
             <label className="prompt-label">Describe your image</label>
             
           </div>
-          <button 
-            className="expand-icon" 
-            onClick={toggleFullscreen} 
-            title={isFullscreen ? "Collapse" : "Expand"}
-            tabIndex={9}
-          >
-            {isFullscreen ? (
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path style={{fill: "#666666"}} d="M6.5625 0.9375V6C6.5625 6.14918 6.50324 6.29226 6.39775 6.39775C6.29226 6.50324 6.14918 6.5625 6 6.5625C5.85082 6.5625 5.70774 6.50324 5.60225 6.39775C5.49676 6.29226 5.4375 6.14918 5.4375 6V2.8575L0.3975 7.8975C0.290863 7.99686 0.149819 8.05095 0.00409338 8.04838C-0.141632 8.04581 -0.280673 7.98678 -0.383728 7.88372C-0.486784 7.78066 -0.545815 7.64162 -0.548378 7.49589C-0.550942 7.35017 -0.496849 7.20913 -0.397488 7.1025L4.6425 2.0625H1.5C1.35082 2.0625 1.20774 2.00324 1.10225 1.89775C0.996763 1.79226 0.9375 1.64918 0.9375 1.5C0.9375 1.35082 0.996763 1.20774 1.10225 1.10225C1.20774 0.996763 1.35082 0.9375 1.5 0.9375H6C6.14918 0.9375 6.29226 0.996763 6.39775 1.10225C6.50324 1.20774 6.5625 1.35082 6.5625 1.5V0.9375ZM17.1025 10.8975L12.0625 15.9375H15C15.1492 15.9375 15.2923 15.9968 15.3977 16.1023C15.5032 16.2077 15.5625 16.3508 15.5625 16.5C15.5625 16.6492 15.5032 16.7923 15.3977 16.8977C15.2923 17.0032 15.1492 17.0625 15 17.0625H10.5C10.3508 17.0625 10.2077 17.0032 10.1023 16.8977C9.99676 16.7923 9.9375 16.6492 9.9375 16.5V12C9.9375 11.8508 9.99676 11.7077 10.1023 11.6023C10.2077 11.4968 10.3508 11.4375 10.5 11.4375C10.6492 11.4375 10.7923 11.4968 10.8977 11.6023C11.0032 11.7077 11.0625 11.8508 11.0625 12V15.1425L16.1025 10.1025C16.2091 10.0031 16.3502 9.94905 16.4959 9.95162C16.6416 9.95419 16.7807 10.0132 16.8837 10.1163C16.9868 10.2193 17.0458 10.3584 17.0484 10.5041C17.051 10.6498 16.9969 10.7909 16.8975 10.8975H17.1025Z" fill="#5A00EE"/>
-              </svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path style={{fill: "#666666"}} d="M17.0625 1.5V6C17.0625 6.14918 17.0032 6.29226 16.8977 6.39775C16.7923 6.50324 16.6492 6.5625 16.5 6.5625C16.3508 6.5625 16.2077 6.50324 16.1023 6.39775C15.9968 6.29226 15.9375 6.14918 15.9375 6V2.8575L10.8975 7.8975C10.7909 7.99686 10.6498 8.05095 10.5041 8.04838C10.3584 8.04581 10.2193 7.98678 10.1163 7.88372C10.0132 7.78066 9.95419 7.64162 9.95162 7.49589C9.94905 7.35017 10.0031 7.20913 10.1025 7.1025L15.1425 2.0625H12C11.8508 2.0625 11.7077 2.00324 11.6023 1.89775C11.4968 1.79226 11.4375 1.64918 11.4375 1.5C11.4375 1.35082 11.4968 1.20774 11.6023 1.10225C11.7077 0.996763 11.8508 0.9375 12 0.9375H16.5C16.6492 0.9375 16.7923 0.996763 16.8977 1.10225C17.0032 1.20774 17.0625 1.35082 17.0625 1.5ZM7.1025 10.1025L2.0625 15.1425V12C2.0625 11.8508 2.00324 11.7077 1.89775 11.6023C1.79226 11.4968 1.64918 11.4375 1.5 11.4375C1.35082 11.4375 1.20774 11.4968 1.10225 11.6023C0.996763 11.7077 0.9375 11.8508 0.9375 12V16.5C0.9375 16.6492 0.996763 16.7923 1.10225 16.8977C1.20774 17.0032 1.35082 17.0625 1.5 17.0625H6C6.14918 17.0625 6.29226 17.0032 6.39775 16.8977C6.50324 16.7923 6.5625 16.6492 6.5625 16.5C6.5625 16.3508 6.50324 16.2077 6.39775 16.1023C6.29226 15.9968 6.14918 15.9375 6 15.9375H2.8575L7.8975 10.8975C7.99686 10.7909 8.05095 10.6498 8.04838 10.5041C8.04581 10.3584 7.98678 10.2193 7.88372 10.1163C7.78066 10.0132 7.64162 9.95419 7.49589 9.95162C7.35017 9.94905 7.20913 10.0031 7.1025 10.1025Z" fill="#666666"/>
-              </svg>
-            )}
-          </button>
+            <div className="prompt-header-buttons">
+              {prompt.trim() && (
+                <button
+                  className="refresh-balance-btn"
+                  title="Reset text to initial state"
+                  tabIndex={4}
+                  onClick={handleResetText}
+                >
+                  <IconRefresh 
+                    width={17} 
+                    height={18} 
+                    fill="currentColor"
+                  />
+                  <span>Reset text</span>
+                </button>
+              )}
+              <button 
+                className="expand-icon" 
+                onClick={toggleFullscreen} 
+                title={isFullscreen ? "Collapse" : "Expand"}
+                tabIndex={9}
+              >
+                {isFullscreen ? (
+                  <svg width="14" height="14" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path style={{fill: "#666666"}} d="M6.5625 0.9375V6C6.5625 6.14918 6.50324 6.29226 6.39775 6.39775C6.29226 6.50324 6.14918 6.5625 6 6.5625C5.85082 6.5625 5.70774 6.50324 5.60225 6.39775C5.49676 6.29226 5.4375 6.14918 5.4375 6V2.8575L0.3975 7.8975C0.290863 7.99686 0.149819 8.05095 0.00409338 8.04838C-0.141632 8.04581 -0.280673 7.98678 -0.383728 7.88372C-0.486784 7.78066 -0.545815 7.64162 -0.548378 7.49589C-0.550942 7.35017 -0.496849 7.20913 -0.397488 7.1025L4.6425 2.0625H1.5C1.35082 2.0625 1.20774 2.00324 1.10225 1.89775C0.996763 1.79226 0.9375 1.64918 0.9375 1.5C0.9375 1.35082 0.996763 1.20774 1.10225 1.10225C1.20774 0.996763 1.35082 0.9375 1.5 0.9375H6C6.14918 0.9375 6.29226 0.996763 6.39775 1.10225C6.50324 1.20774 6.5625 1.35082 6.5625 1.5V0.9375ZM17.1025 10.8975L12.0625 15.9375H15C15.1492 15.9375 15.2923 15.9968 15.3977 16.1023C15.5032 16.2077 15.5625 16.3508 15.5625 16.5C15.5625 16.6492 15.5032 16.7923 15.3977 16.8977C15.2923 17.0032 15.1492 17.0625 15 17.0625H10.5C10.3508 17.0625 10.2077 17.0032 10.1023 16.8977C9.99676 16.7923 9.9375 16.6492 9.9375 16.5V12C9.9375 11.8508 9.99676 11.7077 10.1023 11.6023C10.2077 11.4968 10.3508 11.4375 10.5 11.4375C10.6492 11.4375 10.7923 11.4968 10.8977 11.6023C11.0032 11.7077 11.0625 11.8508 11.0625 12V15.1425L16.1025 10.1025C16.2091 10.0031 16.3502 9.94905 16.4959 9.95162C16.6416 9.95419 16.7807 10.0132 16.8837 10.1163C16.9868 10.2193 17.0458 10.3584 17.0484 10.5041C17.051 10.6498 16.9969 10.7909 16.8975 10.8975H17.1025Z" fill="#5A00EE"/>
+                  </svg>
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path style={{fill: "#666666"}} d="M17.0625 1.5V6C17.0625 6.14918 17.0032 6.29226 16.8977 6.39775C16.7923 6.50324 16.6492 6.5625 16.5 6.5625C16.3508 6.5625 16.2077 6.50324 16.1023 6.39775C15.9968 6.29226 15.9375 6.14918 15.9375 6V2.8575L10.8975 7.8975C10.7909 7.99686 10.6498 8.05095 10.5041 8.04838C10.3584 8.04581 10.2193 7.98678 10.1163 7.88372C10.0132 7.78066 9.95419 7.64162 9.95162 7.49589C9.94905 7.35017 10.0031 7.20913 10.1025 7.1025L15.1425 2.0625H12C11.8508 2.0625 11.7077 2.00324 11.6023 1.89775C11.4968 1.79226 11.4375 1.64918 11.4375 1.5C11.4375 1.35082 11.4968 1.20774 11.6023 1.10225C11.7077 0.996763 11.8508 0.9375 12 0.9375H16.5C16.6492 0.9375 16.7923 0.996763 16.8977 1.10225C17.0032 1.20774 17.0625 1.35082 17.0625 1.5ZM7.1025 10.1025L2.0625 15.1425V12C2.0625 11.8508 2.00324 11.7077 1.89775 11.6023C1.79226 11.4968 1.64918 11.4375 1.5 11.4375C1.35082 11.4375 1.20774 11.4968 1.10225 11.6023C0.996763 11.7077 0.9375 11.8508 0.9375 12V16.5C0.9375 16.6492 0.996763 16.7923 1.10225 16.8977C1.20774 17.0032 1.35082 17.0625 1.5 17.0625H6C6.14918 17.0625 6.29226 17.0032 6.39775 16.8977C6.50324 16.7923 6.5625 16.6492 6.5625 16.5C6.5625 16.3508 6.50324 16.2077 6.39775 16.1023C6.29226 15.9968 6.14918 15.9375 6 15.9375H2.8575L7.8975 10.8975C7.99686 10.7909 8.05095 10.6498 8.04838 10.5041C8.04581 10.3584 7.98678 10.2193 7.88372 10.1163C7.78066 10.0132 7.64162 9.95419 7.49589 9.95162C7.35017 9.94905 7.20913 10.0031 7.1025 10.1025Z" fill="#666666"/>
+                  </svg>
+                )}
+              </button>
+            </div>
         </div>
         
         <div className="textarea-container">
@@ -314,6 +362,7 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
           </div>
 
           <div className="advanced-settings">
+            
             <label 
               className="settings-toggle"
               tabIndex={15}
@@ -371,9 +420,9 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
               </div>
             )}
           </div>
-          <GuideLink text="View generate image guide" onClick={() => setShowGuide(true)} />
           <Button type={btnType} cb={cb} tabIndex={18} />
-          
+          <GuideLink text="View generate image guide" onClick={() => setShowGuide(true)} />
+          <Credits />
           {loading && <LoadingSpinner />}
         </>
       )}

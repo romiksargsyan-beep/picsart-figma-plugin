@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import "./styles.scss";
-import { PRICING } from "@constants/url";
 import { WIDGET_WIDTH, WIDGET_HEIGHT_WELCOME } from "@constants/index";
 import { IconCrossCircleFilled } from '@picsart/design-system/foundation/icons/IconCrossCircleFilled';
-import { IconCoins } from '@picsart/design-system/foundation/icons/IconCoins';                <span>5</span>
+import { IconCoins } from '@picsart/design-system/foundation/icons/IconCoins';import Credits from "@components/Credits/Credits";
+                <span>5</span>
 
 const removeBgImage = "https://cdn-cms-uploads.picsart.com/cms-uploads/7cc1caed-e5cb-4999-8c91-a1d4e1bb6fd4.jpg";
 const upscaleImage = "https://cdn-cms-uploads.picsart.com/cms-uploads/431665fe-e9ae-4370-9539-695a3716c3df.jpg";
@@ -143,21 +143,10 @@ const Welcome: React.FC<WelcomeProps> = ({ balance, onToolSelect }) => {
             </div>
           </div>
         </div>
+        <Credits />
       </div>
 
-      <div className="credits-balance-footer">
-        <div className="balance-info">
-          <span className="balance-label">Credits balance</span>
-          <div className="balance-amount">
-            <i className="fa-solid fa-coins"></i>
-            <span className="balance-number">{balance}</span>
-          </div>
-        </div>
-        <a href={PRICING} target="_blank" rel="noreferrer" className="buy-credits-btn">
-          Buy credits
-        </a>
-        
-      </div>
+
     </div>
   );
 };

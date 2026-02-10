@@ -14,6 +14,5 @@ export const customFetch = async (url : string, options? : FetchProps) : Promise
         ...(options || {}), 
         headers: { ...(options?.headers || {}), ...defaultHeaders },
     };
-    
     return await fetch(url, updatedOptions);
 }

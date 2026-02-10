@@ -1,17 +1,19 @@
 export const API_KEY_NAME = "picsart_api_key"
 export const WIDGET_WIDTH = 320;
-export const WIDGET_HEIGHT_WITH_KEY = 300;
-export const WIDGET_HEIGHT_WITHOUT_KEY = 450;
+export const WIDGET_HEIGHT_WITH_KEY = 446;
+export const WIDGET_HEIGHT_WITHOUT_KEY = 406;
 export const WIDGET_HEIGHT_INTRO_PAGE = 450;
 export const WIDGET_HEIGHT_WELCOME = 440;
 export const WIDGET_HEIGHT_ACCOUNT_PAGE = 260;
-export const WIDGET_HEIGHT_GENERATE_IMAGE = 510;
+export const WIDGET_HEIGHT_GENERATE_IMAGE = 440;
+export const WIDGET_HEIGHT_GENERATE_IMAGE_WITH_ADVANCED_SETTINGS = 564;
 export const WIDGET_HEIGHT_UPSCALE_WITH_KEY = 340;
 export const WIDGET_HEIGHT_UPSCALE_WITHOUT_KEY = 440;
-export const WIDGET_HEIGHT_UPSCALE = 440;
+export const WIDGET_HEIGHT_UPSCALE = 494;
 export const WIDGET_HEIGHT_REMOVE_BACKGROUND = 450;
 export const WIDGET_WIDTH_GUIDE = 1200;
-export const WIDGET_HEIGHT_GUIDE = 675;
+export const WIDGET_HEIGHT_GUIDE = 705;
+export const HEIGHT_REMOVE_BACKGROUND = 406;
 // eslint-disable-next-line import/no-anonymous-default-export
 export default {
     API_KEY_NAME,

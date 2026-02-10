@@ -15,6 +15,7 @@ import {
   GenerateImage,
   Welcome,
   Guide,
+  IntroPage,
 } from "@components/index";
 import { TabType } from "./types/enums";
 import {
@@ -33,14 +34,13 @@ import type { FigmaImageData } from "../services/ImageProcessor";
 const App = () => {
   const { setIsActive } = useActive()
   const [tab, setTab] = useState<TabType>(TabType.WELCOME);
-  const { balance, setBalance } = useBalance();
+  const {balance, setBalance } = useBalance();
   const [page, setPage] = useState<JSX.Element | null>(null);
   const [apiKey, setApiKey] = useState<string>("");
   const [action, setAction] = useState();
   const [imagesData, setImagesData] = useState<FigmaImageData[]>([]);
   const [imageBytes, setImageBytes] = useState<Uint8Array>(new Uint8Array());
   const [isCreditsInsufficient, setIsCreditsInsufficient] = useState<boolean>(false);
-
   /// !!!IMPORTANT
   if (navigator.onLine === false) {
     // eslint-disable-next-line no-restricted-globals
@@ -149,7 +149,6 @@ const App = () => {
     }: MessageEvent) => {
       if (!pluginMessage) return;
       const { type, payload } = pluginMessage;
-
       if (type === TYPE_KEY) {
         setApiKey(payload);
         setIsActive(() => true);
@@ -208,10 +207,10 @@ const App = () => {
   }, [tab, action, apiKey, imagesData, imageBytes, isCreditsInsufficient, balance]);
   return (
     <div className="main-content">
-
       <div className="scrollable-content">
-           <Navbar gottenKey={apiKey} tab={tab} balance={balance} />
-          {page}
+           { apiKey && tab !== TabType.GUIDE && <Navbar gottenKey={apiKey} tab={tab} balance={balance} />}
+           {apiKey && page}
+           {!apiKey && <IntroPage />}      
       </div>
     </div>
   );
