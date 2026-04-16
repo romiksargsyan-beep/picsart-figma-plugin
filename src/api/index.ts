@@ -29,8 +29,9 @@ interface GenerateImageOptions {
     width: number;
     height: number;
     style: string;
+    model: string;
+    count: number;
     negative_prompt?: string;
-    count?: number;
 }
 
 export const extractCreditsFromResponse = (response: Response): number | null => {
@@ -99,8 +100,9 @@ export const generateImage = async (prompt: string, key: string, options: Genera
                 negative_prompt: options.negative_prompt || "",
                 width: options.width,
                 height: options.height,
-                count: options.count || 1,
+                count: options.count,
                 style: options.style,
+                model: options.model,
             }),
         });
         // Extract credits from response header
@@ -116,7 +118,6 @@ export const generateImage = async (prompt: string, key: string, options: Genera
         } else if (response.status === 401 && res.message === "token_error") {
             return { success: false, msg: TOKEN_ERR };
         } else {
-            ('esim');
             return { success: false, msg: res.detail || res.message || "Unknown error occurred" };
         }
     } catch (error) {
@@ -207,7 +208,7 @@ export const removeBackgroundApi = async (imageBytes: Uint8Array, key: string) =
 
         const response = await customFetch(PICSARTURL + REMOVEBG, {
             method: "POST",
-            headers: { [HEADERAPI]: key, "origin": "https://picsart.com" },
+            headers: { [HEADERAPI]: key },
             body: formData,
         });
 
@@ -225,17 +226,35 @@ export const removeBackgroundApi = async (imageBytes: Uint8Array, key: string) =
             return { success: false, msg: errorMsg };
         }
 
-        const imageResponse = await fetch(res.data.url);
-        const blob = await imageResponse.blob();
+        // Download the processed image with error handling
+        try {
+            const imageResponse = await fetch(res.data.url);
+            
+            if (!imageResponse.ok) {
+                return { 
+                    success: false, 
+                    msg: `Failed to download processed image: ${imageResponse.status}`,
+                    updatedCredits: updatedCredits
+                };
+            }
+            
+            const blob = await imageResponse.blob();
+            const arrayBuffer = await blob.arrayBuffer();
+            const uint8Array = new Uint8Array(arrayBuffer);
 
-        const arrayBuffer = await blob.arrayBuffer();
-        const uint8Array = new Uint8Array(arrayBuffer);
-
-        return { 
-            success: true, 
-            msg: uint8Array,
-            updatedCredits: updatedCredits
-        };
+            return { 
+                success: true, 
+                msg: uint8Array,
+                updatedCredits: updatedCredits
+            };
+        } catch (downloadError) {
+            console.error("Error downloading processed image:", downloadError);
+            return { 
+                success: false, 
+                msg: downloadError instanceof Error ? downloadError.message : "Network error during download",
+                updatedCredits: updatedCredits
+            };
+        }
 
     } catch (error) {
         console.error("Error removing background:", error);
@@ -271,17 +290,35 @@ export const enhanceImage = async (imageBytes: Uint8Array, key: string, scaleFac
             return { success: false, msg: errorMsg };
         }
 
-        const imageResponse = await fetch(res.data.url);
-        const blob = await imageResponse.blob();
+        // Download the processed image with error handling
+        try {
+            const imageResponse = await fetch(res.data.url);
+            
+            if (!imageResponse.ok) {
+                return { 
+                    success: false, 
+                    msg: `Failed to download processed image: ${imageResponse.status}`,
+                    updatedCredits: updatedCredits
+                };
+            }
+            
+            const blob = await imageResponse.blob();
+            const arrayBuffer = await blob.arrayBuffer();
+            const uint8Array = new Uint8Array(arrayBuffer);
 
-        const arrayBuffer = await blob.arrayBuffer();
-        const uint8Array = new Uint8Array(arrayBuffer);
-
-        return { 
-            success: true, 
-            msg: uint8Array,
-            updatedCredits: updatedCredits
-        };
+            return { 
+                success: true, 
+                msg: uint8Array,
+                updatedCredits: updatedCredits
+            };
+        } catch (downloadError) {
+            console.error("Error downloading processed image:", downloadError);
+            return { 
+                success: false, 
+                msg: downloadError instanceof Error ? downloadError.message : "Network error during download",
+                updatedCredits: updatedCredits
+            };
+        }
 
     } catch (error) {
         console.error("Error enhancing image:", error);

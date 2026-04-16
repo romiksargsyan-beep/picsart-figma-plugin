@@ -13,11 +13,16 @@ import {
   DEFAULT_ASPECT_RATIO,
   DEFAULT_NEGATIVE_PROMPT,
   DEFAULT_IMAGE_COUNT,
+  IMAGE_COUNT_MIN,
+  IMAGE_COUNT_MAX,
+  GENERATE_IMAGE_MODEL_OPTIONS,
+  DEFAULT_GENERATE_IMAGE_MODEL,
   getNextPromptExample,
   TYPE_SET_BALANCE,
   WIDGET_WIDTH,
   WIDGET_HEIGHT_GENERATE_IMAGE,
   WIDGET_HEIGHT_GENERATE_IMAGE_WITH_ADVANCED_SETTINGS,
+  getModelDisplayName,
 } from "@constants/index";
 import { Button, LoadingSpinner, GuideWindow } from "@components/index";
 import { GENERATE_IMAGE_GUIDE } from "../../ui_constants/guideData";
@@ -43,9 +48,47 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
   const [showAdvancedOptions, setShowAdvancedOptions] = useState<boolean>(false);
   const [aspectRatio, setAspectRatio] = useState<string>(DEFAULT_ASPECT_RATIO);
   const [style, setStyle] = useState<string>(DEFAULT_STYLE);
+  const [imageModel, setImageModel] = useState<string>(DEFAULT_GENERATE_IMAGE_MODEL);
+  const [imageCountDraft, setImageCountDraft] = useState<string>(() =>
+    String(DEFAULT_IMAGE_COUNT),
+  );
   const [currentPromptIndex, setCurrentPromptIndex] = useState<number>(-1);
   const [showGuide, setShowGuide] = useState<boolean>(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const clampImageCount = (n: number) =>
+    Math.min(IMAGE_COUNT_MAX, Math.max(IMAGE_COUNT_MIN, Math.round(n)));
+
+  const normalizeImageCountDraft = (): number => {
+    const n = parseInt(imageCountDraft, 10);
+    const c = clampImageCount(Number.isNaN(n) ? IMAGE_COUNT_MIN : n);
+    setImageCountDraft(String(c));
+    return c;
+  };
+
+  const stepImageCount = (delta: number) => {
+    const n = parseInt(imageCountDraft, 10);
+    const base = Number.isNaN(n) ? IMAGE_COUNT_MIN : clampImageCount(n);
+    setImageCountDraft(String(clampImageCount(base + delta)));
+  };
+
+  const handleImageCountInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    if (raw === "") {
+      setImageCountDraft("");
+      return;
+    }
+    const n = parseInt(raw, 10);
+    if (Number.isNaN(n)) {
+      return;
+    }
+    setImageCountDraft(String(clampImageCount(n)));
+  };
+
+  const arrowStepperBaseCount = (() => {
+    const n = parseInt(imageCountDraft, 10);
+    return Number.isNaN(n) ? IMAGE_COUNT_MIN : clampImageCount(n);
+  })();
 
   // Set window height once when component mounts
   useEffect(() => {
@@ -158,12 +201,15 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
       }
       
 
+      const count = normalizeImageCountDraft();
+
       const response = await generateImage(finalPrompt, gottenKey, { 
         width: dimensions.width,
         height: dimensions.height,
         style,
+        model: imageModel,
         negative_prompt: DEFAULT_NEGATIVE_PROMPT,
-        count: DEFAULT_IMAGE_COUNT
+        count,
       });
       if (response.success && response.inferenceId) {
         pollForCompletion(response.inferenceId, gottenKey, finalPrompt);
@@ -387,12 +433,28 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
 
               <div className={`advanced-options ${showAdvancedOptions ? 'visible' : ''}`}>
                 <div className="option-group">
+                  <label className="option-label">Model</label>
+                  <select
+                    className="option-select"
+                    value={imageModel}
+                    onChange={(e) => setImageModel(e.target.value)}
+                    tabIndex={16}
+                  >
+                    {GENERATE_IMAGE_MODEL_OPTIONS.map((option) => (
+                      <option key={option} value={option}>
+                        {getModelDisplayName(option)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="option-group">
                   <label className="option-label">Aspect ratio</label>
                   <select
                     className="option-select"
                     value={aspectRatio}
                     onChange={(e) => setAspectRatio(e.target.value)}
-                    tabIndex={16}
+                    tabIndex={17}
                   >
                     {ASPECT_RATIO_OPTIONS.map((option) => (
                       <option key={option} value={option}>
@@ -408,7 +470,7 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
                     className="option-select"
                     value={style}
                     onChange={(e) => setStyle(e.target.value)}
-                    tabIndex={17}
+                    tabIndex={18}
                   >
                     {STYLE_OPTIONS.map((option) => (
                       <option key={option} value={option}>
@@ -417,10 +479,54 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
                     ))}
                   </select>
                 </div>
+
+                <div className="option-group">
+                  <label className="option-label">Count</label>
+                  <div className="option-number-stepper">
+                    <input
+                      type="number"
+                      className="option-select option-input-number option-number-stepper__input"
+                      value={imageCountDraft}
+                      min={IMAGE_COUNT_MIN}
+                      max={IMAGE_COUNT_MAX}
+                      step={1}
+                      inputMode="numeric"
+                      onChange={handleImageCountInputChange}
+                      onBlur={() => normalizeImageCountDraft()}
+                      tabIndex={19}
+                    />
+                    <div className="option-number-stepper__arrows" role="group" aria-label="Adjust count">
+                      <button
+                        type="button"
+                        className="option-number-stepper__btn"
+                        aria-label="Increase count"
+                        disabled={arrowStepperBaseCount >= IMAGE_COUNT_MAX}
+                        onClick={() => stepImageCount(1)}
+                        tabIndex={20}
+                      >
+                        <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
+                          <path fill="currentColor" d="M6 0L12 6H0L6 0z" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className="option-number-stepper__btn"
+                        aria-label="Decrease count"
+                        disabled={arrowStepperBaseCount <= IMAGE_COUNT_MIN}
+                        onClick={() => stepImageCount(-1)}
+                        tabIndex={21}
+                      >
+                        <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
+                          <path fill="currentColor" d="M6 6L0 0h12L6 6z" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </div>
-          <Button type={btnType} cb={cb} tabIndex={18} />
+          <Button type={btnType} cb={cb} tabIndex={22} />
           <GuideLink text="View generate image guide" onClick={() => setShowGuide(true)} />
           <Credits />
           {loading && <LoadingSpinner />}
@@ -429,7 +535,7 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
 
       {isFullscreen && (
         <div style={{ paddingTop: '12px' }}>
-          <Button type={btnType} cb={cb} tabIndex={18} />
+          <Button type={btnType} cb={cb} tabIndex={22} />
           {loading && <LoadingSpinner />}
         </div>
       )}

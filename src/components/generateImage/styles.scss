@@ -425,10 +425,33 @@
   overflow: hidden;
   transition: all 0.3s ease; /* Smooth transition without delay since delay is handled in JS */
   
-  /* When visible, show with animation */
+  /* When visible, show with animation; scroll when model list + fields exceed height */
   &.visible {
     opacity: 1;
-    max-height: 200px;
+    max-height: 100px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(90, 0, 238, 0.4) transparent;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(90, 0, 238, 0.3);
+      border-radius: 2px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: rgba(90, 0, 238, 0.5);
+    }
   }
 }
 
@@ -455,10 +478,83 @@
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
+  box-sizing: border-box;
 
   &:focus {
     outline: none;
     box-shadow: 0 0 0 2px rgba(90, 0, 238, 0.2);
+  }
+}
+
+.option-input-number {
+  cursor: text;
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.option-number-stepper {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid #CBCBCB;
+
+  &__input.option-select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: none !important;
+  }
+
+  &__input.option-select:focus {
+    position: relative;
+    z-index: 1;
+    box-shadow: inset 0 0 0 2px rgba(90, 0, 238, 0.2) !important;
+  }
+
+  &__arrows {
+    display: flex;
+    flex-direction: column;
+    width: 28px;
+    flex-shrink: 0;
+    background: #f5f5f5;
+  }
+
+  &__btn {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    color: #333333;
+    background: transparent;
+
+    &:first-of-type {
+      border-bottom: 1px solid #CBCBCB;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgba(90, 0, 238, 0.08);
+      color: #5A00EE;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
   }
 }
 
@@ -520,6 +616,29 @@
     background-color: white;
     &:focus {
       border-color: #5A00EE;
+    }
+  }
+
+  .option-number-stepper {
+    border-color: #CBCBCB;
+    background-color: white;
+
+    &__arrows {
+      background: #fafafa;
+      border-color: #CBCBCB;
+    }
+
+    &__btn {
+      color: #333333;
+
+      &:first-of-type {
+        border-bottom-color: #CBCBCB;
+      }
+
+      &:hover:not(:disabled) {
+        background: rgba(90, 0, 238, 0.08);
+        color: #5A00EE;
+      }
     }
   }
 
@@ -602,6 +721,50 @@
     }
     option {
       color: #121212;
+    }
+  }
+
+  .option-number-stepper {
+    border-color: #303030;
+    background: #262626;
+    border-radius: 24px;
+
+    &__input.option-select {
+      background: #262626 !important;
+      color: #ffffff;
+    }
+
+    &__input.option-select:focus {
+      box-shadow: inset 0 0 0 2px rgba(189, 153, 248, 0.35) !important;
+    }
+
+    &__arrows {
+      background: #303030;
+    }
+
+    &__btn {
+      color: #ffffff;
+
+      &:first-of-type {
+        border-bottom-color: #3d3d3d;
+      }
+
+      &:hover:not(:disabled) {
+        background: rgba(189, 153, 248, 0.15);
+        color: #bd99f8;
+      }
+    }
+  }
+
+  .advanced-options.visible {
+    scrollbar-color: rgba(189, 153, 248, 0.45) transparent;
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(189, 153, 248, 0.3);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: rgba(189, 153, 248, 0.5);
     }
   }
 

@@ -7,4 +7,5 @@ export * from './promptExamples';
 export * from './routes';
 export * from './types';
 export * from './url';
-export * from './tabs'; 
+export * from './tabs';
+export { MODEL_DISPLAY_NAMES, getModelDisplayName } from './generateImageOptions'; 

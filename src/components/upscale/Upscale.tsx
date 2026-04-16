@@ -133,6 +133,11 @@ const Upscale: React.FC<UpscaleProps> = ({
           }
         } else {
           console.error(`[Upscale] ✗ Image ${i + 1} failed:`, response.msg);
+          
+          // Track credits even on failure (API already charged)
+          if (response.updatedCredits !== undefined && response.updatedCredits !== null) {
+            lastUpdatedCredits = response.updatedCredits;
+          }
         }
       } catch (error) {
         console.error(`[Upscale] Error processing image ${i + 1}:`, error);

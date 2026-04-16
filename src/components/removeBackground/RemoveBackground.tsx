@@ -130,6 +130,12 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
             }
           } else {
             console.error(`[RemoveBG] ✗ Image ${i + 1} failed:`, response.msg);
+            
+            // Track credits even on failure (API already charged)
+            if (response.updatedCredits !== undefined && response.updatedCredits !== null) {
+              lastUpdatedCredits = response.updatedCredits;
+            }
+            
             sendMessageToSandBox(false, `Failed: ${response.msg}`, TYPE_NOTIFY);
           }
         } catch (error) {
