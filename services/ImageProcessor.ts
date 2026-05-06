@@ -380,6 +380,216 @@ export const addGeneratedImages = async (images: Uint8Array[], prompt: string): 
   }
 };
 
+export const replaceAndAddGeneratedImages = async (
+  selectedNodeId: string,
+  generatedImages: Uint8Array[],
+  prompt: string,
+  options?: {
+    /** Which generated result replaces the Figma selection (default 0). */
+    primaryIndex?: number;
+    /** Original "before" image on the Picsart layer (with multi results: unchosen variants too). */
+    originalBytes?: Uint8Array;
+  }
+): Promise<string> => {
+  try {
+    const n = generatedImages.length;
+    const primaryIndex =
+      options?.primaryIndex !== undefined && Number.isFinite(options.primaryIndex)
+        ? Math.max(0, Math.min(n - 1, Math.floor(options.primaryIndex)))
+        : 0;
+
+    const primaryBytes = generatedImages[primaryIndex];
+    const node = await figma.getNodeByIdAsync(selectedNodeId);
+    if (node && "fills" in node) {
+      const fillImage = figma.createImage(primaryBytes);
+      (node as GeometryMixin).fills = [{
+        type: "IMAGE",
+        imageHash: fillImage.hash,
+        scaleMode: "FILL",
+      }];
+    }
+
+    const hasOriginal =
+      options?.originalBytes !== undefined &&
+      options.originalBytes.byteLength > 0;
+
+    const extraImages: Uint8Array[] = [];
+    if (n === 1) {
+      if (hasOriginal) {
+        extraImages.push(options!.originalBytes!);
+      }
+    } else {
+      if (hasOriginal) {
+        extraImages.push(options!.originalBytes!);
+      }
+      for (let i = 0; i < n; i++) {
+        if (i !== primaryIndex) {
+          extraImages.push(generatedImages[i]);
+        }
+      }
+    }
+
+    if (extraImages.length === 0) {
+      return "Selected image replaced.";
+    }
+
+    // Find or create Picsart container
+    let picsartContainer = figma.currentPage.findOne(n =>
+      n.type === "FRAME" && n.name === "Picsart"
+    ) as FrameNode;
+
+    if (!picsartContainer) {
+      picsartContainer = figma.createFrame();
+      picsartContainer.name = "Picsart";
+      picsartContainer.fills = [{ type: "SOLID", color: { r: 0.15, g: 0.15, b: 0.15 } }];
+      picsartContainer.layoutMode = "VERTICAL";
+      picsartContainer.primaryAxisSizingMode = "FIXED";
+      picsartContainer.counterAxisSizingMode = "FIXED";
+      picsartContainer.paddingTop = 24;
+      picsartContainer.paddingBottom = 24;
+      picsartContainer.paddingLeft = 24;
+      picsartContainer.paddingRight = 24;
+      picsartContainer.itemSpacing = 16;
+      picsartContainer.cornerRadius = 8;
+      picsartContainer.resize(2200, 1200);
+
+      const allNodes = figma.currentPage.children;
+      if (allNodes.length > 0) {
+        let leftmostX = allNodes[0].x;
+        for (const n of allNodes) {
+          if (n.x < leftmostX) leftmostX = n.x;
+        }
+        const leftmostNodes = allNodes.filter(n => n.x === leftmostX);
+        let bottomNode = leftmostNodes[0];
+        for (const n of leftmostNodes) {
+          if (n.y > bottomNode.y) bottomNode = n;
+        }
+        picsartContainer.x = bottomNode.x;
+        picsartContainer.y = bottomNode.y + bottomNode.height + 50;
+      }
+      figma.currentPage.appendChild(picsartContainer);
+    }
+
+    // Each node gets its own generation group, identified by nodeId in the name
+    const groupNamePrefix = `EditImage [${selectedNodeId}]:`;
+
+    // Find existing group for this exact node
+    let existingGroup: FrameNode | null = null;
+    for (const child of picsartContainer.children) {
+      if (child.type === "FRAME" && child.name.startsWith(groupNamePrefix)) {
+        existingGroup = child as FrameNode;
+        break;
+      }
+    }
+
+    let imagesFrame: FrameNode;
+
+    if (existingGroup) {
+      // Same layer selected again — append to its existing row
+      imagesFrame = existingGroup.findOne(n =>
+        n.type === "FRAME" && n.name === "Generated Images"
+      ) as FrameNode;
+    } else {
+      // Different layer — create a new generation group below existing ones
+      await figma.loadFontAsync({ family: "Inter", style: "Regular" });
+      await figma.loadFontAsync({ family: "Inter", style: "Medium" });
+
+      const generationGroup = figma.createFrame();
+      generationGroup.name = `${groupNamePrefix} ${prompt.substring(0, 30)}${prompt.length > 30 ? "..." : ""}`;
+      generationGroup.layoutMode = "VERTICAL";
+      generationGroup.primaryAxisSizingMode = "AUTO";
+      generationGroup.counterAxisSizingMode = "FIXED";
+      generationGroup.paddingTop = 16;
+      generationGroup.paddingBottom = 16;
+      generationGroup.paddingLeft = 16;
+      generationGroup.paddingRight = 16;
+      generationGroup.itemSpacing = 12;
+      generationGroup.fills = [{ type: "SOLID", color: { r: 0.15, g: 0.15, b: 0.15 } }];
+      generationGroup.cornerRadius = 8;
+      generationGroup.resize(2048, 200);
+
+      const promptText = figma.createText();
+      promptText.fontName = { family: "Inter", style: "Medium" };
+      promptText.characters = prompt;
+      promptText.fontSize = 14;
+      promptText.fills = [{ type: "SOLID", color: { r: 0.9, g: 0.9, b: 0.9 } }];
+      promptText.resize(2000, promptText.height);
+
+      imagesFrame = figma.createFrame();
+      imagesFrame.name = "Generated Images";
+      imagesFrame.layoutMode = "HORIZONTAL";
+      imagesFrame.primaryAxisSizingMode = "AUTO";
+      imagesFrame.counterAxisSizingMode = "AUTO";
+      imagesFrame.itemSpacing = 12;
+      imagesFrame.fills = [];
+
+      generationGroup.appendChild(promptText);
+      generationGroup.appendChild(imagesFrame);
+      picsartContainer.appendChild(generationGroup);
+    }
+
+    // Count existing images in row so numbering continues correctly
+    const existingCount = imagesFrame.children.length;
+
+    // Append before-image (if any) + generated variants that were not applied to the selection
+    let genOrdinal = existingCount;
+    for (let i = 0; i < extraImages.length; i++) {
+      const imageHash = figma.createImage(extraImages[i]);
+      const rect = figma.createRectangle();
+      if (hasOriginal && i === 0) {
+        rect.name = "Before (original)";
+      } else {
+        genOrdinal += 1;
+        rect.name = `Generated ${genOrdinal}`;
+      }
+      rect.fills = [{ type: "IMAGE", imageHash: imageHash.hash, scaleMode: "FILL" }];
+      rect.resize(1024, 1024);
+      imagesFrame.appendChild(rect);
+    }
+
+    // Resize images frame to fit all images
+    const totalImgs = imagesFrame.children.length;
+    const imagesFrameWidth = totalImgs * 1024 + (totalImgs - 1) * imagesFrame.itemSpacing;
+    imagesFrame.resize(imagesFrameWidth, 1024);
+    if (totalImgs === 1) {
+      imagesFrame.counterAxisAlignItems = "CENTER";
+    } else {
+      imagesFrame.counterAxisAlignItems = "MIN";
+    }
+
+    // Resize generation group to fit updated images frame
+    const parentGroup = imagesFrame.parent as FrameNode;
+    if (parentGroup) {
+      const promptTextHeight = parentGroup.children[0].height;
+      const generationWidth = Math.max(imagesFrameWidth, 2000) + parentGroup.paddingLeft + parentGroup.paddingRight;
+      const generationHeight = promptTextHeight + 1024 + parentGroup.itemSpacing + parentGroup.paddingTop + parentGroup.paddingBottom;
+      parentGroup.resize(generationWidth, generationHeight);
+    }
+
+    // Resize Picsart container to fit all generation groups
+    let totalHeight = picsartContainer.paddingTop + picsartContainer.paddingBottom;
+    let maxWidth = 2200;
+    for (let i = 0; i < picsartContainer.children.length; i++) {
+      const child = picsartContainer.children[i];
+      totalHeight += child.height;
+      const childWidth = child.width + picsartContainer.paddingLeft + picsartContainer.paddingRight;
+      if (childWidth > maxWidth) maxWidth = childWidth;
+      if (i > 0) totalHeight += picsartContainer.itemSpacing;
+    }
+    picsartContainer.resize(maxWidth, totalHeight);
+
+    figma.viewport.scrollAndZoomIntoView([picsartContainer]);
+
+    if (n === 1 && extraImages.length === 1) {
+      return "Selected image updated. Original image added to Picsart.";
+    }
+    return `Selected image updated. ${extraImages.length} more image${extraImages.length > 1 ? "s" : ""} added to Picsart (before + other results).`;
+  } catch (error) {
+    console.error("Error in replaceAndAddGeneratedImages:", error);
+    return `Failed to replace image: ${error}`;
+  }
+};
+
 export const addUploadedProcessedImage = async (imageBytes: Uint8Array, toolName: string): Promise<string> => {
   try {
     // Create the image directly on canvas (no container)
@@ -418,10 +628,11 @@ export const addUploadedProcessedImage = async (imageBytes: Uint8Array, toolName
   }
 };
 
-const actions = { 
-  processMultipleImages, 
-  setMultipleFetchedImages, 
+const actions = {
+  processMultipleImages,
+  setMultipleFetchedImages,
   addGeneratedImages,
+  replaceAndAddGeneratedImages,
   addUploadedProcessedImage
 };
 

@@ -30,8 +30,7 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
   imagesData,
   setImageBytes: _setImageBytes,
   isCreditsInsufficient,
-}) => {
-  
+}) => {  
   const [loading, setLoading] = useState<boolean>(false);
   const [progress, setProgress] = useState<string>("");
   const [uploadedImage, setUploadedImage] = useState<Uint8Array | null>(null);
@@ -107,17 +106,19 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
 
       const processedImages: ProcessedImageData[] = [];
       let lastUpdatedCredits: number | undefined;
+      let notifiedApiFailure = false;
 
       // Process each image
       for (let i = 0; i < imagesToProcess.length; i++) {
         const imageData = imagesToProcess[i];
         const progressMsg = `Removing background ${i + 1} / ${totalImages}...`;
         setProgress(progressMsg);
-        sendMessageToSandBox(true, progressMsg, TYPE_NOTIFY);
+        sendMessageToSandBox(true, progressMsg, TYPE_NOTIFY, undefined, {
+          suppressInAppToast: true,
+        });
 
         try {
           const response = await removeBackgroundApi(imageData.imageBytes, gottenKey);
-
           if (response.success) {
             processedImages.push({
               nodeId: imageData.nodeId,
@@ -136,7 +137,19 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
               lastUpdatedCredits = response.updatedCredits;
             }
             
-            sendMessageToSandBox(false, `Failed: ${response.msg}`, TYPE_NOTIFY);
+            if (!notifiedApiFailure) {
+              const errText =
+                typeof response.msg === "string" && response.msg.trim()
+                  ? response.msg
+                  : "Failed to remove background";
+              sendMessageToSandBox(false, errText, TYPE_NOTIFY, undefined, {
+                ...(typeof (response as { httpStatus?: number }).httpStatus ===
+                "number"
+                  ? { httpStatus: (response as { httpStatus?: number }).httpStatus }
+                  : {}),
+              });
+              notifiedApiFailure = true;
+            }
           }
         } catch (error) {
           console.error(`[RemoveBG] Error processing image ${i + 1}:`, error);
@@ -173,7 +186,7 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
         if (uploadedImage) {
           setUploadedImage(null);
         }
-      } else {
+      } else if (!notifiedApiFailure) {
         sendMessageToSandBox(false, "Failed to remove background", TYPE_NOTIFY);
       }
     } catch (error) {
@@ -188,7 +201,9 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
   // Get button styling based on state
   const getButtonClass = () => {
     if (!hasImages) return "upload-button";
-    if (isCreditsInsufficient) return "upload-button no-credits";
+    if (isCreditsInsufficient) {
+      return `upload-button no-credits`;
+    }
     return "upload-button remove-bg-active";
   };
 
@@ -246,7 +261,7 @@ const RemoveBackground: React.FC<RemoveBackgroundProps> = ({
                 onClick={handleRemoveBackground}
                 disabled={loading}
               >
-                {getButtonText()}
+                {getButtonText()} 
               </button> 
           </div>
           </>

@@ -11,7 +11,16 @@
 
   .options-container {
     display: flex;
-    gap: 8px;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 1;
+    width: 100%;
+    justify-content: space-between;
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     .option {
       cursor: pointer;
@@ -139,7 +148,9 @@
         color: $dark-color-option-active;
       }
     }
-
+    .navbar-right {
+      margin-left: 13px;
+    }
     .refresh-balance-btn {
       color: #CCCCCC;
       &:hover:not(:disabled) {
@@ -175,30 +186,7 @@
   box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
   max-height: calc(100vh - 70px);
   overflow-y: auto;
-  .sale-section {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 12.5px 0px;
-    gap: 10px;
-    height: 29px;
-    border-radius: 8px 8px 0 0;
-    background: linear-gradient(270deg, #E395C5 -42.5%, #5A00EE 100%);
-    text-align: center;
-    .sale-text {
-      font-family: 'Inter';
-      font-style: normal;
-      font-weight: 400;
-      font-size: 11px;
-      line-height: 13px;
-      order: 0;
-      letter-spacing: 0.01em;
-      &.bold {
-        font-weight: 700;
-      }
-    }
 
-  }
 
 
   .credits-section {
@@ -286,6 +274,15 @@
 
       &:hover {
         background: #AC89E7;
+      }
+    }
+
+    .buy-credits-btn--low-balance {
+      background: #4a4646;
+      color: #ffffff;
+
+      &:hover {
+        background: #3e3a3a;
       }
     }
   }

@@ -17,6 +17,7 @@ import {
   TAB_ACCOUNT,
   TAB_SUPPORT,
   TAB_GENERATE_IMAGE,
+  TAB_EDIT_IMAGE,
   TAB_SET_API_KEY,
   TAB_WELCOME,
   TAB_GUIDE,
@@ -28,6 +29,7 @@ import {
   WIDGET_HEIGHT_UPSCALE_WITH_KEY,
   WIDGET_HEIGHT_UPSCALE_WITHOUT_KEY,
   WIDGET_HEIGHT_GENERATE_IMAGE,
+  WIDGET_HEIGHT_EDIT_IMAGE_WITH_ADVANCED_SETTINGS,
   WIDGET_HEIGHT_WELCOME,
   WIDGET_WIDTH_GUIDE,
   WIDGET_HEIGHT_GUIDE,
@@ -55,6 +57,8 @@ const getTabUIValue = (tabConstant: string): string => {
       return "Support";
     case TAB_WELCOME:
       return "Welcome";
+    case TAB_EDIT_IMAGE:
+      return "Edit Image";
     case TAB_GUIDE:
       return "Guide";
     default:
@@ -64,9 +68,14 @@ const getTabUIValue = (tabConstant: string): string => {
 
 export const setMessageListeners = (figma : PluginAPI) => {
   figma.ui.onmessage = async (response) => {
+    // UI → main thread: toasts must work for both success and error (`success: false`).
+    if (response.type === TYPE_NOTIFY) {
+      // Success / error copy is shown as in-plugin toasts (snackbars) from the UI iframe.
+      return;
+    }
+
     if (response.success) {
       if (response.type === TYPE_CLOSE_PLUGIN) figma.closePlugin();
-      if (response.type === TYPE_NOTIFY) figma.notify(response.msg);
       if (response.type === "RESIZE_WINDOW") {
         figma.ui.resize(response.width, response.height);
       }
@@ -93,11 +102,24 @@ export const setMessageListeners = (figma : PluginAPI) => {
       }
 
       if (response.type === TYPE_GENERATED_IMAGES) {
-        const res = await ImageProcessor.addGeneratedImages(
-          response.images,
-          response.prompt
-        );
-        figma.notify(res);
+        if (response.isEditImage && response.selectedNodeId) {
+          const res = await ImageProcessor.replaceAndAddGeneratedImages(
+            response.selectedNodeId,
+            response.images,
+            response.prompt,
+            {
+              primaryIndex: response.editImagePrimaryIndex,
+              originalBytes: response.editImageBeforeBytes,
+            }
+          );
+          figma.notify(res);
+        } else {
+          const res = await ImageProcessor.addGeneratedImages(
+            response.images,
+            response.prompt
+          );
+          figma.notify(res);
+        }
       }
 
       if (response.type === TYPE_UPLOADED_IMAGE) {
@@ -163,7 +185,6 @@ export const setMessageListeners = (figma : PluginAPI) => {
                   type: TYPE_TAB,
                   payload: getTabUIValue(TAB_GENERATE_IMAGE),
                 });
-                // Update balance for Generate Image
                 if (apiKey) {
                   figma.ui.postMessage({
                     type: TYPE_GET_BALANCE,
@@ -171,7 +192,22 @@ export const setMessageListeners = (figma : PluginAPI) => {
                   });
                 }
                 break;
-                
+
+              case TAB_EDIT_IMAGE:
+                figma.ui.resize(WIDGET_WIDTH, WIDGET_HEIGHT_EDIT_IMAGE_WITH_ADVANCED_SETTINGS);
+                sendImageSelectionStatus();
+                figma.ui.postMessage({
+                  type: TYPE_TAB,
+                  payload: getTabUIValue(TAB_EDIT_IMAGE),
+                });
+                if (apiKey) {
+                  figma.ui.postMessage({
+                    type: TYPE_GET_BALANCE,
+                    payload: sessionStorage.getBalance(),
+                  });
+                }
+                break;
+
               case TAB_SET_API_KEY:
                 figma.ui.resize(WIDGET_WIDTH, apiKey ? WIDGET_HEIGHT_WITH_KEY : WIDGET_HEIGHT_WITHOUT_KEY);
                 figma.ui.postMessage({

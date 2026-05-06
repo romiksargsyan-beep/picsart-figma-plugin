@@ -8,6 +8,7 @@ export const TAB_SET_API_KEY = "Set API Key";
 export const TAB_GENERATE_IMAGE = "Generate image";
 export const TAB_WELCOME = "Welcome";
 export const TAB_GUIDE = "Guide";
+export const TAB_EDIT_IMAGE = "Edit Image";
 
 const TABS = {
   TAB_INTRO_PAGE,
@@ -19,7 +20,8 @@ const TABS = {
   TAB_REMOVE_BACKGROUND_INSTANTLY,
   TAB_GENERATE_IMAGE,
   TAB_WELCOME,
-  TAB_GUIDE
+  TAB_GUIDE,
+  TAB_EDIT_IMAGE,
 };
 
 export default TABS;

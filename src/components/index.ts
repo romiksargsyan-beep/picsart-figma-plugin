@@ -11,6 +11,7 @@ export { default as Navbar } from './navbar';
 // export { default as ImageSelectionBanner } from './imageSelectionBanner';
 export { default as Button } from './button';
 export { default as GenerateImage } from './generateImage';
+export { default as EditImage } from './editImage';
 export { default as BalanceBanner } from './balanceBanner';
 export { default as Welcome } from './Welcome';
 export { default as GuideWindow } from './GuideWindow';

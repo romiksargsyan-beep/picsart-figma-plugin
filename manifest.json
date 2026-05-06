@@ -47,6 +47,13 @@
       "separator": true
     },
     {
+      "name": "Edit Image",
+      "command": "APPLY-IMAGE"
+    },
+    {
+      "separator": true
+    },
+    {
       "name": "Account",
       "command": "ACCOUNT"
     },

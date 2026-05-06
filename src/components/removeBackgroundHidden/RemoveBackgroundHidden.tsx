@@ -22,12 +22,15 @@ const RemoveBackgroundHidden: React.FC<RemoveBackgroundProps> = ({
       
       const totalImages = imagesData.length;
       const processedImages: ProcessedImageData[] = [];
+      let notifiedApiFailure = false;
 
       // Process each image
       for (let i = 0; i < imagesData.length; i++) {
         const imageData = imagesData[i];
         const progressMsg = `Removing background from image ${i + 1} / ${totalImages}...`;
-        sendMessageToSandBox(true, progressMsg, TYPE_NOTIFY);
+        sendMessageToSandBox(true, progressMsg, TYPE_NOTIFY, undefined, {
+          suppressInAppToast: true,
+        });
         
         try {
           const response = await removeBackgroundApi(imageData.imageBytes, gottenKey);
@@ -39,6 +42,19 @@ const RemoveBackgroundHidden: React.FC<RemoveBackgroundProps> = ({
             });
           } else {
             console.error(`[RemoveBackgroundHidden] Image ${i + 1} failed:`, response.msg);
+            if (!notifiedApiFailure) {
+              const errText =
+                typeof response.msg === "string" && response.msg.trim()
+                  ? response.msg
+                  : "Failed to remove background from images";
+              sendMessageToSandBox(false, errText, TYPE_NOTIFY, undefined, {
+                ...(typeof (response as { httpStatus?: number }).httpStatus ===
+                "number"
+                  ? { httpStatus: (response as { httpStatus?: number }).httpStatus }
+                  : {}),
+              });
+              notifiedApiFailure = true;
+            }
           }
         } catch (error) {
           console.error(`[RemoveBackgroundHidden] Error processing image ${i + 1}:`, error);
@@ -54,7 +70,7 @@ const RemoveBackgroundHidden: React.FC<RemoveBackgroundProps> = ({
           ? `Successfully removed background from ${processedImages.length} image${processedImages.length > 1 ? 's' : ''}`
           : `Removed background from ${processedImages.length} of ${totalImages} images (${totalImages - processedImages.length} failed)`;
         sendMessageToSandBox(true, successMsg, TYPE_NOTIFY);
-      } else {
+      } else if (!notifiedApiFailure) {
         sendMessageToSandBox(false, "Failed to remove background from images", TYPE_NOTIFY);
       }
 

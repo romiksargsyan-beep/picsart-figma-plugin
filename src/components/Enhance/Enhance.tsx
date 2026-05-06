@@ -15,7 +15,9 @@ const Enhance: React.FC<UpscaleProps> = ({ gottenKey, imageBytes }) => {
 
     const handleSubmit = async () => {
         if (!scaleFactor) return;
-        sendMessageToSandBox(true, PROCESSING_IMAGE, TYPE_NOTIFY);
+        sendMessageToSandBox(true, PROCESSING_IMAGE, TYPE_NOTIFY, undefined, {
+          suppressInAppToast: true,
+        });
 
         const response = await enhanceImage(imageBytes, gottenKey, scaleFactor);
         sendMessageToSandBox(response.success, response.msg, TYPE_IMAGEBYTES, scaleFactor);

@@ -1,4 +1,5 @@
 export * from './commands';
+export * from './editImagePromptChips';
 export * from './env';
 export * from './errorMessages';
 export * from './generateImageOptions';

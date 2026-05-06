@@ -107,13 +107,16 @@ const Upscale: React.FC<UpscaleProps> = ({
 
     const processedImages: ProcessedImageData[] = [];
     let lastUpdatedCredits: number | undefined;
+    let notifiedApiFailure = false;
 
     // Process each image
     for (let i = 0; i < imagesToProcess.length; i++) {
       const imageData = imagesToProcess[i];
       const progressMsg = `Upscaling image ${i + 1} / ${totalImages}...`;
       setProgress(progressMsg);
-      sendMessageToSandBox(true, progressMsg, TYPE_NOTIFY);
+      sendMessageToSandBox(true, progressMsg, TYPE_NOTIFY, undefined, {
+        suppressInAppToast: true,
+      });
 
 
       try {
@@ -137,6 +140,20 @@ const Upscale: React.FC<UpscaleProps> = ({
           // Track credits even on failure (API already charged)
           if (response.updatedCredits !== undefined && response.updatedCredits !== null) {
             lastUpdatedCredits = response.updatedCredits;
+          }
+
+          if (!notifiedApiFailure) {
+            const errText =
+              typeof response.msg === "string" && response.msg.trim()
+                ? response.msg
+                : "Failed to upscale images";
+            sendMessageToSandBox(false, errText, TYPE_NOTIFY, undefined, {
+              ...(typeof (response as { httpStatus?: number }).httpStatus ===
+              "number"
+                ? { httpStatus: (response as { httpStatus?: number }).httpStatus }
+                : {}),
+            });
+            notifiedApiFailure = true;
           }
         }
       } catch (error) {
@@ -174,7 +191,7 @@ const Upscale: React.FC<UpscaleProps> = ({
       if (uploadedImage) {
         setUploadedImage(null);
       }
-    } else {
+    } else if (!notifiedApiFailure) {
       sendMessageToSandBox(false, "Failed to upscale images", TYPE_NOTIFY);
     }
 

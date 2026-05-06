@@ -7,6 +7,7 @@ const ROUTES = {
     [commands.COMMAND_ACCOUNT]          : controllersIndex.AccountController, 
     [commands.COMMAND_SUPPORT]          : controllersIndex.SupportController,
     [commands.COMMAND_GENERATE_IMAGE]   : controllersIndex.GenerateImageController, 
+    [commands.COMMAND_APPLY_IMAGE]      : controllersIndex.EditImageController,
 }
 
 export default ROUTES;

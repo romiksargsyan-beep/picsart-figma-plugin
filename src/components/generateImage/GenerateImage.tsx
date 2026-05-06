@@ -1,36 +1,39 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { generateImage, checkGenerateImageStatus, downloadGeneratedImages, sendMessageToSandBox, getBalance } from "@api/index";
 import {
   PRICING,
   GENERATING_IMAGE,
   TYPE_NOTIFY,
   TYPE_GENERATED_IMAGES,
-  STYLE_OPTIONS,
-  ASPECT_RATIO_OPTIONS,
   ASPECT_RATIO_DIMENSIONS,
-  PRESET_TAGS,
   DEFAULT_STYLE,
   DEFAULT_ASPECT_RATIO,
   DEFAULT_NEGATIVE_PROMPT,
   DEFAULT_IMAGE_COUNT,
   IMAGE_COUNT_MIN,
   IMAGE_COUNT_MAX,
-  GENERATE_IMAGE_MODEL_OPTIONS,
   DEFAULT_GENERATE_IMAGE_MODEL,
+  getGenerateImageModelMeta,
   getNextPromptExample,
   TYPE_SET_BALANCE,
   WIDGET_WIDTH,
   WIDGET_HEIGHT_GENERATE_IMAGE,
-  WIDGET_HEIGHT_GENERATE_IMAGE_WITH_ADVANCED_SETTINGS,
-  getModelDisplayName,
 } from "@constants/index";
 import { Button, LoadingSpinner, GuideWindow } from "@components/index";
 import { GENERATE_IMAGE_GUIDE } from "../../ui_constants/guideData";
+import {
+  GENERATE_IMAGE_BTN_TEXT,
+  GENERATE_IMAGE_NO_CREDITS_BTN_TEXT,
+} from "../../ui_constants/texts";
 import { BtnType } from "../../types/enums";
 import GuideLink from "@components/guideLink";
 import "./styles.scss";
 import { IconRefresh } from '@picsart/design-system/foundation/icons/IconRefresh';
+import { IconCoins } from '@picsart/design-system/foundation/icons/IconCoins';
 import Credits from "@components/Credits/Credits";
+import ModelPicker from "./ModelPicker";
+import AspectRatioPicker from "./AspectRatioPicker";
+import StylePicker from "./StylePicker";
 
 interface GenerateImageProps {
   gottenKey: string;
@@ -44,8 +47,6 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
   const [prompt, setPrompt] = useState<string>("");
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [showAdvancedSettings, setShowAdvancedSettings] = useState<boolean>(false);
-  const [showAdvancedOptions, setShowAdvancedOptions] = useState<boolean>(false);
   const [aspectRatio, setAspectRatio] = useState<string>(DEFAULT_ASPECT_RATIO);
   const [style, setStyle] = useState<string>(DEFAULT_STYLE);
   const [imageModel, setImageModel] = useState<string>(DEFAULT_GENERATE_IMAGE_MODEL);
@@ -55,6 +56,7 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
   const [currentPromptIndex, setCurrentPromptIndex] = useState<number>(-1);
   const [showGuide, setShowGuide] = useState<boolean>(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const generateImageRootRef = useRef<HTMLDivElement>(null);
 
   const clampImageCount = (n: number) =>
     Math.min(IMAGE_COUNT_MAX, Math.max(IMAGE_COUNT_MIN, Math.round(n)));
@@ -104,35 +106,6 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
       "*"
     );
   }, []);
-
-  // Handle delayed appearance of advanced options
-  useEffect(() => {
-    if (showAdvancedSettings) {
-      const timeout = setTimeout(() => {
-        setShowAdvancedOptions(true);
-      }, 10);
-      return () => clearTimeout(timeout);
-    } else {
-      setShowAdvancedOptions(false);
-    }
-  }, [showAdvancedSettings]);
-
-  // Resize UI when advanced settings toggle
-  useEffect(() => {
-    const newHeight = showAdvancedSettings ? WIDGET_HEIGHT_GENERATE_IMAGE_WITH_ADVANCED_SETTINGS : WIDGET_HEIGHT_GENERATE_IMAGE;
-    
-    parent.postMessage(
-      { 
-        pluginMessage: { 
-          success: true, 
-          type: "RESIZE_WINDOW", 
-          width: WIDGET_WIDTH, 
-          height: newHeight
-        } 
-      },
-      "*"
-    );
-  }, [showAdvancedSettings]);
 
   const pollForCompletion = async (inferenceId: string, key: string, originalPrompt: string) => {
     const maxAttempts = 30; 
@@ -188,13 +161,15 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
   const handleSubmit = async () => {
     if (!gottenKey || isCreditsInsufficient || !prompt.trim()) return;
     setLoading(true);
-    sendMessageToSandBox(true, GENERATING_IMAGE, TYPE_NOTIFY);
+    sendMessageToSandBox(true, GENERATING_IMAGE, TYPE_NOTIFY, undefined, {
+      suppressInAppToast: true,
+    });
 
     try {
       const dimensions = ASPECT_RATIO_DIMENSIONS[aspectRatio as keyof typeof ASPECT_RATIO_DIMENSIONS];
       
       let finalPrompt = prompt;
-      if (showAdvancedSettings && style && style !== DEFAULT_STYLE) {
+      if (style && style !== DEFAULT_STYLE) {
         if (!finalPrompt.toLowerCase().includes(style.toLowerCase())) {
           finalPrompt = `${prompt}, ${style} style`;
         }
@@ -217,20 +192,16 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
         sendMessageToSandBox(response.success, String(balance.msg), TYPE_SET_BALANCE);
       } else {
 
-        sendMessageToSandBox(false, response.msg, TYPE_NOTIFY);
+        sendMessageToSandBox(false, response.msg as string, TYPE_NOTIFY, undefined, {
+          ...(typeof (response as { httpStatus?: number }).httpStatus === "number"
+            ? { httpStatus: (response as { httpStatus?: number }).httpStatus }
+            : {}),
+        });
         setLoading(false);
       }
     } catch (error) {
       sendMessageToSandBox(false, "Failed to start image generation", TYPE_NOTIFY);
       setLoading(false);
-    }
-  };
-
-  const handlePresetClick = (preset: string) => {
-    if (prompt.trim()) {
-      setPrompt(prev => prev + ", " + preset);
-    } else {
-      setPrompt(preset);
     }
   };
 
@@ -294,6 +265,12 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
     }, 0);
   };
 
+  const generateCreditCost = useMemo(() => {
+    const parsed = parseInt(imageCountDraft, 10);
+    const count = clampImageCount(Number.isNaN(parsed) ? IMAGE_COUNT_MIN : parsed);
+    return getGenerateImageModelMeta(imageModel).credits * count;
+  }, [imageCountDraft, imageModel]);
+
   let btnType = null;
   let cb = () => {};
   if (gottenKey && !isCreditsInsufficient && prompt.trim()) {
@@ -308,8 +285,23 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
     btnType = BtnType.GENERATE_IMAGE_DISABLED;
   }
 
+  const generateButtonCredits = (
+    <span className="generate-btn-credits" aria-hidden>
+      <IconCoins width={10} height={10} fill="currentColor" />
+      <span className="generate-btn-credits__value">{generateCreditCost}</span>
+    </span>
+  );
+
+  const generateButtonAriaLabel =
+    btnType === BtnType.GENERATE_IMAGE_NO_CREDITS
+      ? `${GENERATE_IMAGE_NO_CREDITS_BTN_TEXT}, ${generateCreditCost} credits`
+      : `${GENERATE_IMAGE_BTN_TEXT}, ${generateCreditCost} credits`;
+
   return (
-    <div className={`generate-image-container ${isFullscreen ? 'expanded' : ''}`}>
+    <div
+      ref={generateImageRootRef}
+      className={`generate-image-container ${isFullscreen ? 'expanded' : ''}`}
+    >
       <GuideWindow 
         isOpen={showGuide}
         onClose={() => setShowGuide(false)}
@@ -360,7 +352,7 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
             </div>
         </div>
         
-        <div className="textarea-container">
+        <div className="textarea-container prompt-field">
           <div className="textarea-wrapper">
             <textarea
               className={`prompt-textarea ${isFullscreen ? 'expanded' : ''}`}
@@ -373,15 +365,23 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
               ref={textareaRef}
               tabIndex={10}
             />
-            {!prompt && (
-              <span className="tab-hint-inline">tab</span>
-            )}
           </div>
-          <div className="textarea-icons">
-            <button 
-              className="edit-icon" 
-              title="Enhance prompt"
-              tabIndex={11}
+          <div className="prompt-field-toolbar" role="toolbar" aria-label="Model, aspect ratio, and tools">
+            <ModelPicker
+              value={imageModel}
+              onChange={setImageModel}
+              overlayRootRef={generateImageRootRef}
+            />
+            <AspectRatioPicker
+              value={aspectRatio}
+              onChange={setAspectRatio}
+              overlayRootRef={generateImageRootRef}
+            />
+            <button
+              type="button"
+              className="edit-icon prompt-field-magic"
+              title="Try a sample prompt"
+              tabIndex={13}
               onClick={handleMagicClick}
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -394,139 +394,68 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
 
       {!isFullscreen && (
         <>
-          <div className="preset-tags">
-            {PRESET_TAGS.map((preset, index) => (
-              <button
-                key={index}
-                className="preset-tag"
-                onClick={() => handlePresetClick(preset)}
-                tabIndex={12 + index}
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
 
-          <div className="advanced-settings">
-            
-            <label 
-              className="settings-toggle"
-              tabIndex={15}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setShowAdvancedSettings(!showAdvancedSettings);
-                }
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={showAdvancedSettings}
-                onChange={(e) => setShowAdvancedSettings(e.target.checked)}
-                tabIndex={-1}
+          <div className="generate-image-options">
+            <div className="option-group">
+              <label className="option-label">Style</label>
+              <StylePicker
+                value={style}
+                onChange={setStyle}
+                overlayRootRef={generateImageRootRef}
               />
-              <span className="toggle-switch"></span>
-              <span className="toggle-label">Advanced settings</span>
-            </label>
+            </div>
 
-            {showAdvancedOptions && (
-
-              <div className={`advanced-options ${showAdvancedOptions ? 'visible' : ''}`}>
-                <div className="option-group">
-                  <label className="option-label">Model</label>
-                  <select
-                    className="option-select"
-                    value={imageModel}
-                    onChange={(e) => setImageModel(e.target.value)}
-                    tabIndex={16}
+            <div className="option-group">
+              <label className="option-label">Number of results</label>
+              <div className="option-number-stepper">
+                <input
+                  type="number"
+                  className="option-select option-input-number option-number-stepper__input"
+                  value={imageCountDraft}
+                  min={IMAGE_COUNT_MIN}
+                  max={IMAGE_COUNT_MAX}
+                  step={1}
+                  inputMode="numeric"
+                  onChange={handleImageCountInputChange}
+                  onBlur={() => normalizeImageCountDraft()}
+                  tabIndex={19}
+                />
+                <div className="option-number-stepper__arrows" role="group" aria-label="Adjust count">
+                  <button
+                    type="button"
+                    className="option-number-stepper__btn"
+                    aria-label="Increase count"
+                    disabled={arrowStepperBaseCount >= IMAGE_COUNT_MAX}
+                    onClick={() => stepImageCount(1)}
+                    tabIndex={20}
                   >
-                    {GENERATE_IMAGE_MODEL_OPTIONS.map((option) => (
-                      <option key={option} value={option}>
-                        {getModelDisplayName(option)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="option-group">
-                  <label className="option-label">Aspect ratio</label>
-                  <select
-                    className="option-select"
-                    value={aspectRatio}
-                    onChange={(e) => setAspectRatio(e.target.value)}
-                    tabIndex={17}
+                    <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
+                      <path fill="currentColor" d="M6 0L12 6H0L6 0z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="option-number-stepper__btn"
+                    aria-label="Decrease count"
+                    disabled={arrowStepperBaseCount <= IMAGE_COUNT_MIN}
+                    onClick={() => stepImageCount(-1)}
+                    tabIndex={21}
                   >
-                    {ASPECT_RATIO_OPTIONS.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                
-                <div className="option-group">
-                  <label className="option-label">Style</label>
-                  <select
-                    className="option-select"
-                    value={style}
-                    onChange={(e) => setStyle(e.target.value)}
-                    tabIndex={18}
-                  >
-                    {STYLE_OPTIONS.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="option-group">
-                  <label className="option-label">Count</label>
-                  <div className="option-number-stepper">
-                    <input
-                      type="number"
-                      className="option-select option-input-number option-number-stepper__input"
-                      value={imageCountDraft}
-                      min={IMAGE_COUNT_MIN}
-                      max={IMAGE_COUNT_MAX}
-                      step={1}
-                      inputMode="numeric"
-                      onChange={handleImageCountInputChange}
-                      onBlur={() => normalizeImageCountDraft()}
-                      tabIndex={19}
-                    />
-                    <div className="option-number-stepper__arrows" role="group" aria-label="Adjust count">
-                      <button
-                        type="button"
-                        className="option-number-stepper__btn"
-                        aria-label="Increase count"
-                        disabled={arrowStepperBaseCount >= IMAGE_COUNT_MAX}
-                        onClick={() => stepImageCount(1)}
-                        tabIndex={20}
-                      >
-                        <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
-                          <path fill="currentColor" d="M6 0L12 6H0L6 0z" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        className="option-number-stepper__btn"
-                        aria-label="Decrease count"
-                        disabled={arrowStepperBaseCount <= IMAGE_COUNT_MIN}
-                        onClick={() => stepImageCount(-1)}
-                        tabIndex={21}
-                      >
-                        <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
-                          <path fill="currentColor" d="M6 6L0 0h12L6 6z" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
+                    <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
+                      <path fill="currentColor" d="M6 6L0 0h12L6 6z" />
+                    </svg>
+                  </button>
                 </div>
               </div>
-            )}
+            </div>
           </div>
-          <Button type={btnType} cb={cb} tabIndex={22} />
+          <Button
+            type={btnType}
+            cb={cb}
+            tabIndex={22}
+            trailingContent={generateButtonCredits}
+            ariaLabel={generateButtonAriaLabel}
+          />
           <GuideLink text="View generate image guide" onClick={() => setShowGuide(true)} />
           <Credits />
           {loading && <LoadingSpinner />}
@@ -535,7 +464,13 @@ const GenerateImage: React.FC<GenerateImageProps> = ({
 
       {isFullscreen && (
         <div style={{ paddingTop: '12px' }}>
-          <Button type={btnType} cb={cb} tabIndex={22} />
+          <Button
+            type={btnType}
+            cb={cb}
+            tabIndex={22}
+            trailingContent={generateButtonCredits}
+            ariaLabel={generateButtonAriaLabel}
+          />
           {loading && <LoadingSpinner />}
         </div>
       )}

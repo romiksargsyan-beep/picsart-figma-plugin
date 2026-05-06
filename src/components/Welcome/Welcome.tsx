@@ -8,11 +8,12 @@ import { IconCoins } from '@picsart/design-system/foundation/icons/IconCoins';im
 const removeBgImage = "https://cdn-cms-uploads.picsart.com/cms-uploads/7cc1caed-e5cb-4999-8c91-a1d4e1bb6fd4.jpg";
 const upscaleImage = "https://cdn-cms-uploads.picsart.com/cms-uploads/431665fe-e9ae-4370-9539-695a3716c3df.jpg";
 const generateImageBg = "https://cdn-cms-uploads.picsart.com/cms-uploads/04af92ed-c438-4696-b52a-f3d356cedc53.jpg";
-
+const editImageBg = "https://cdn.picsart.io/f4e49003-9a9f-4ece-882a-0f03129ffaf6.png";
 
 const upscaleImageDark = "https://cdn-cms-uploads.picsart.com/cms-uploads/f45f4c60-28f6-4e7f-b0eb-1a5e5dbc2b0c.png";
 const removeBgImageDark = "https://cdn-cms-uploads.picsart.com/cms-uploads/8fd13a92-0392-43df-a31b-6aca6b988865.png";
 const generateImageBgDark = "https://cdn-cms-uploads.picsart.com/cms-uploads/a8e96950-74d8-4d3c-8b4b-c399f151b4ec.png";
+const editImageBgDark = "https://cdn.picsart.io/f4e49003-9a9f-4ece-882a-0f03129ffaf6.png";
 
 interface WelcomeProps {
   // userName: string;
@@ -62,8 +63,10 @@ const Welcome: React.FC<WelcomeProps> = ({ balance, onToolSelect }) => {
           return upscaleImageDark;
         case 'generate-image':
           return generateImageBgDark;
+        case 'edit-image':
+          return editImageBgDark;
         default:
-          return removeBgImage;
+          return removeBgImageDark;
       }
     } else {
       switch (tool) {
@@ -73,6 +76,8 @@ const Welcome: React.FC<WelcomeProps> = ({ balance, onToolSelect }) => {
           return upscaleImage;
         case 'generate-image':
           return generateImageBg;
+        case 'edit-image':
+          return editImageBg;
         default:
           return removeBgImage;
       }
@@ -139,6 +144,18 @@ const Welcome: React.FC<WelcomeProps> = ({ balance, onToolSelect }) => {
               <div className="credit-badge">
                 <IconCoins fill="#FFFFFF"/>
                 <span>4</span>
+              </div>
+            </div>
+
+            <div className="tool-card" onClick={() => onToolSelect('edit-image')}>
+              <div className="tool-image" style={{ backgroundImage: `url(${getToolImage('edit-image')})` }}>
+              </div>
+              <div className="tool-content">
+                <span className="tool-name">Edit Image</span>
+              </div>
+              <div className="credit-badge">
+                <IconCoins fill="#FFFFFF"/>
+                <span>2</span>
               </div>
             </div>
           </div>

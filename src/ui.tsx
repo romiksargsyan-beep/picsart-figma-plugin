@@ -13,10 +13,14 @@ import {
   Support,
   Upscale,
   GenerateImage,
+  EditImage,
   Welcome,
   Guide,
   IntroPage,
 } from "@components/index";
+import InAppToast from "@components/InAppToast/InAppToast";
+import type { InAppToastState } from "@components/InAppToast/InAppToast";
+import { IN_APP_TOAST_EVENT, type InAppToastDetail } from "@utils/appApiError";
 import { TabType } from "./types/enums";
 import {
   TYPE_ACCOUNT,
@@ -41,6 +45,7 @@ const App = () => {
   const [imagesData, setImagesData] = useState<FigmaImageData[]>([]);
   const [imageBytes, setImageBytes] = useState<Uint8Array>(new Uint8Array());
   const [isCreditsInsufficient, setIsCreditsInsufficient] = useState<boolean>(false);
+  const [inAppToast, setInAppToast] = useState<InAppToastState>(null);
   /// !!!IMPORTANT
   if (navigator.onLine === false) {
     // eslint-disable-next-line no-restricted-globals
@@ -72,6 +77,8 @@ const App = () => {
                 handleTabChange(TabType.UPSCALE);
               } else if (tool === 'generate-image') {
                 handleTabChange(TabType.TEXT_TO_IMAGE);
+              } else if (tool === 'edit-image') {
+                handleTabChange(TabType.EDIT_IMAGE);
               }
             }}
           />
@@ -108,6 +115,20 @@ const App = () => {
             isCreditsInsufficient={isCreditsInsufficient}
           />);
         break;
+      case TabType.EDIT_IMAGE:
+        setPage(
+          <EditImage
+            gottenKey={apiKey}
+            imagesData={imagesData}
+            setImageBytes={setImageBytes}
+            onClearFigmaSelection={() => {
+              setImagesData([]);
+              setImageBytes(new Uint8Array());
+            }}
+            isCreditsInsufficient={isCreditsInsufficient}
+          />
+        );
+        break;
       case TabType.ACCOUNT:
         setPage(<Account setIsCreditsInsufficient={setIsCreditsInsufficient} gottenKey={apiKey} changeTab={handleTabChange} />);
         break;
@@ -136,6 +157,8 @@ const App = () => {
                 handleTabChange(TabType.UPSCALE);
               } else if (tool === 'generate-image') {
                 handleTabChange(TabType.TEXT_TO_IMAGE);
+              } else if (tool === 'edit-image') {
+                handleTabChange(TabType.EDIT_IMAGE);
               }
             }}
           />
@@ -203,10 +226,35 @@ const App = () => {
   }, []);
 
   useEffect(() => {
+    const onInAppToast = (ev: Event) => {
+      const e = ev as CustomEvent<InAppToastDetail>;
+      const d = e.detail;
+      if (!d?.message) return;
+      setInAppToast({
+        id: Date.now(),
+        variant: d.variant,
+        message: d.message,
+        error: d.error,
+      });
+      if (d.error?.isCreditError && apiKey) {
+        setIsCreditsInsufficient(true);
+        getBalance(apiKey).then((res) => {
+          if (res.success && typeof res.msg === "number") {
+            setBalance(res.msg);
+          }
+        });
+      }
+    };
+    window.addEventListener(IN_APP_TOAST_EVENT, onInAppToast);
+    return () => window.removeEventListener(IN_APP_TOAST_EVENT, onInAppToast);
+  }, [apiKey, setBalance]);
+
+  useEffect(() => {
     setPageLogic();
   }, [tab, action, apiKey, imagesData, imageBytes, isCreditsInsufficient, balance]);
   return (
     <div className="main-content">
+      <InAppToast toast={inAppToast} onDismiss={() => setInAppToast(null)} />
       <div className="scrollable-content">
            { apiKey && tab !== TabType.GUIDE && <Navbar gottenKey={apiKey} tab={tab} balance={balance} />}
            {apiKey && page}

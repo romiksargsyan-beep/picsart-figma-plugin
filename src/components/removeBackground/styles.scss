@@ -113,7 +113,6 @@
           border-radius: 6px;
           flex: none;
           order: 2;
-          align-self: stretch;
           flex-grow: 0;
           color: #FFFFFF;
           font-weight: 600;
@@ -230,6 +229,21 @@
         .upload-button {
           background: #BD99F8;
           color: #000000;
+          border: none;
+
+          &:hover {
+            color: #ffffff;
+            background-color: #5a1f9e;
+          }
+        }
+
+        .upload-button.no-credits-low-balance {
+          background: #b2b2b2;
+          color: #ffffff;
+          &:hover {
+            background-color: #5a1f9e;
+            color: #ffffff;
+          }
         }
       }
     }
@@ -280,6 +294,12 @@
         .upload-button {
           background: #5A00EE;
           color: #FFFFFF;
+        }
+
+        .upload-button.no-credits-low-balance {
+          background: #b2b2b2;
+          color: #ffffff;
+          border: 1px solid #b2b2b2;
         }
       }
     }

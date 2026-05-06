@@ -3,6 +3,7 @@ export const GENAIURL = "https://genai-api.picsart.io/v1/" as const;
 export const REMOVEBG = "figma/removebg" as const;
 export const GENERATEIMAGE = "figma/text2image" as const;
 export const UPSCALE = "figma/upscale" as const;
+export const EDITIMAGE = "painting/edit" as const;
 export const BALANACE = "balance" as const;
 export const HEADERAPI = "X-Picsart-API-Key" as const;
 export const HEADER_PLUGIN_NAME_KEY = "X-Picsart-Plugin" as const;

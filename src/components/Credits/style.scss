@@ -3,62 +3,136 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
     padding: 8px;
     gap: 12px;
     width: 100%;
-    background: #212121;
     border-radius: 8px;
     height: 46px;
-    .balance-info {
+
+    .balance-info-container {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 0px;
-      gap: 2px;
-      flex: 1;
-
-      .balance-label {
-        font-family: 'Inter';
-        font-style: normal;
-        font-weight: 400;
-        font-size: 11px;
-        line-height: 13px;
-        color: #E8E8E8;
-        opacity: 0.8;
-      }
-
-      .balance-amount {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      .balance-info {
         display: flex;
-        flex-direction: row;
-        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
         padding: 0px;
-        gap: 4px;
-
-        i {
-          font-size: 12px;
-          color: #E8E8E8;
-        }
-
-        .balance-number {
+        gap: 2px;
+        flex: 1;
+  
+        .balance-label {
           font-family: 'Inter';
           font-style: normal;
-          font-weight: 600;
+          font-weight: 400;
           font-size: 11px;
-          line-height: 14px;
-          letter-spacing: 0.01em;
-          color: #FFFFFF;
+          line-height: 13px;
+          opacity: 0.8;
+        }
+  
+        .balance-amount {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          padding: 0px;
+          gap: 4px;
+  
+          .balance-number {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 600;
+            font-size: 11px;
+            line-height: 14px;
+            letter-spacing: 0.01em;
+          }
+        }
+      }
+
+      .credits-refresh-btn {
+        position: relative;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.85);
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+
+        &:disabled {
+          opacity: 0.55;
+          cursor: not-allowed;
+        }
+
+        &:focus-visible {
+          outline: 2px solid #bd99f8;
+          outline-offset: 2px;
+        }
+      }
+
+      .credits-refresh-btn__tooltip {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 8px;
+        border-radius: 6px;
+        font-family: 'Inter', sans-serif;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+        color: #ffffff;
+        background: #3d3d3d;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+        z-index: 2;
+      }
+
+      .credits-refresh-btn:hover .credits-refresh-btn__tooltip,
+      .credits-refresh-btn:focus-visible .credits-refresh-btn__tooltip {
+        opacity: 1;
+      }
+
+      .credits-refresh-btn__icon-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        svg {
+          display: block;
+        }
+
+        &--spinning svg {
+          animation: credits-refresh-spin 0.9s linear infinite;
+        }
+      }
+
+      @keyframes credits-refresh-spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
         }
       }
     }
-
 
     .buy-credits-btn {
       display: flex;
       flex-direction: row;
       justify-content: center;
       align-items: center;
-      background: #BD99F8;
       border-radius: 6px;
       padding: 8px 16px;
       gap: 10px;
@@ -72,15 +146,106 @@
       letter-spacing: 0.01em;
       
       /* Text Colors/Base */
-      color: #000000;
       text-decoration: none;
       cursor: pointer;
       transition: background 0.2s ease;
+    }
 
-      
+    .buy-credits-btn--low-balance {
+      background: #b2b2b2 !important;
+      color: #ffffff !important;
+      &:hover {
+        background: #9e9e9e !important;
+      }
+    }
+  }
 
+
+.figma-light {
+  .credits-balance-footer {
+    background: #E9EEFB;
+
+    .balance-info {
+      .balance-label {
+        color: #000000;
+      }
+      .balance-amount {
+        .credits-coins-icon {
+          display: inline-flex;
+          align-items: center;
+          color: #4c4c4c;
+        }
+
+        .balance-number {
+          color: #000000;
+        }
+      }
+    }
+    .balance-info-container {
+      .credits-refresh-btn {
+        color: #525252;
+        &:hover:not(:disabled) {
+          opacity: 0.9;
+        }
+      }
+    }
+    .buy-credits-btn {
+      background: #5A00EE;
+      /* Text Colors/Base */
+      color: #FFFFFF;
       &:hover {
         background: #AC89E7;
       }
     }
   }
+}
+
+
+.figma-dark {
+  .credits-balance-footer {
+    background: #262626;
+
+    .balance-info {
+      .balance-label {
+        color: #E8E8E8;
+      }
+      .balance-amount {
+        .credits-coins-icon {
+          display: inline-flex;
+          align-items: center;
+          color: #ffffff;
+        }
+
+        .balance-number {
+          color: #FFFFFF;
+        }
+      }
+    }
+
+    .balance-info-container {
+      .credits-refresh-btn {
+        color: rgba(255, 255, 255, 0.85);
+
+        &:hover:not(:disabled) {
+         opacity: 0.8;
+        }
+      }
+    }
+    .buy-credits-btn {
+      background: #BD99F8;
+      /* Text Colors/Base */
+      color: #000000;
+      &:hover {
+        background: #AC89E7;
+      }
+    }
+
+    .buy-credits-btn--low-balance {
+      background: #cec8c8 !important;
+      color: #000000 !important;
+      &:hover {
+        background: #cec8c8 !important;
+      }
+    }
+  }
+}

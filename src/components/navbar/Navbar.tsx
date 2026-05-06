@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import useOutsideClick from "@hooks/useOutsideClick";
-import { REMOVE_BG_TAB, UPSCALE_TAB, TEXT_TO_IMAGE_TAB } from "@ui_constants/texts";
+import { REMOVE_BG_TAB, UPSCALE_TAB, TEXT_TO_IMAGE_TAB, EDIT_IMAGE_TAB } from "@ui_constants/texts";
 import { TabType } from "./../../types/enums";
 import { HELP_CENTER, PRICING, SUPPORT } from "@constants/url";
 import "./styles.scss";
-import { sendMessageToSandBox, getBalance } from "@api/index";
-import { useBalance } from "../../context/BalanceContext";
+import { sendMessageToSandBox } from "@api/index";
 import { 
   TYPE_SWITCH_TAB,
   TAB_REMOVE_BACKGROUND,
@@ -13,13 +12,12 @@ import {
   TAB_ACCOUNT,
   TAB_SUPPORT,
   TAB_GENERATE_IMAGE,
+  TAB_EDIT_IMAGE,
   TAB_SET_API_KEY,
   TAB_WELCOME,
   TAB_GUIDE,
   TYPE_NAVBAR_MENU_OPEN,
   TYPE_NAVBAR_MENU_CLOSE,
-  TYPE_SET_BALANCE,
-  TYPE_GET_BALANCE,
 } from "@constants/index";
 import { IconRows } from '@picsart/design-system/foundation/icons/IconRows';
 
@@ -35,15 +33,13 @@ import { IconBookOpen } from '@picsart/design-system/foundation/icons/IconBookOp
 import { IconFeedback } from '@picsart/design-system/foundation/icons/IconFeedback';
 import { IconSupport } from '@picsart/design-system/foundation/icons/IconSupport';
 import { IconAccounts } from '@picsart/design-system/foundation/icons/IconAccounts';
-import { IconRefresh } from '@picsart/design-system/foundation/icons/IconRefresh';
 const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
   const [showMenu, setShowMenu] = useState<boolean>(false);
   const [initialHeight, setInitialHeight] = useState<number | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const { setBalance } = useBalance();
-  
+
   const handleMenuClose = () => {
     setShowMenu(false);
+
     // Send message to restore height
     if (initialHeight !== null) {
       const currentWidth = window.innerWidth;
@@ -65,6 +61,8 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
         return TAB_UPSCALE;
       case TabType.TEXT_TO_IMAGE:
         return TAB_GENERATE_IMAGE;
+      case TabType.EDIT_IMAGE:
+        return TAB_EDIT_IMAGE;
       case TabType.ACCOUNT:
         return TAB_ACCOUNT;
       case TabType.SUPPORT:
@@ -91,7 +89,6 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
   const handleMenuClick = () => {
     setShowMenu(prev => {
       const willOpen = !prev;
-      
       if (willOpen) {
         // Opening menu - get current height and width, send open message
         const currentHeight = window.innerHeight;
@@ -118,30 +115,29 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
   };
 
   const handleMenuItemClick = (option: TabType) => {
-    handleMenuClose(); // Close menu and restore window height
     handleSelect(option);
   };
 
-  const handleRefreshBalance = async () => {
-    if (!gottenKey || isRefreshing) return;
+  // const handleRefreshBalance = async () => {
+  //   if (!gottenKey || isRefreshing) return;
     
-    setIsRefreshing(true);
-    try {
-      const response = await getBalance(gottenKey);
-      if (response.success && typeof response.msg === 'number') {
-        // Update session storage via backend
-        sendMessageToSandBox(true, String(response.msg), TYPE_SET_BALANCE);
-        // Update UI state via context
-        setBalance(() => response.msg as number);
-        // Trigger balance update message to sync everything
-        sendMessageToSandBox(true, "", TYPE_GET_BALANCE);
-      }
-    } catch (error) {
-      console.error('Error refreshing balance:', error);
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
+  //   setIsRefreshing(true);
+  //   try {
+  //     const response = await getBalance(gottenKey);
+  //     if (response.success && typeof response.msg === 'number') {
+  //       // Update session storage via backend
+  //       sendMessageToSandBox(true, String(response.msg), TYPE_SET_BALANCE);
+  //       // Update UI state via context
+  //       setBalance(() => response.msg as number);
+  //       // Trigger balance update message to sync everything
+  //       sendMessageToSandBox(true, "", TYPE_GET_BALANCE);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error refreshing balance:', error);
+  //   } finally {
+  //     setIsRefreshing(false);
+  //   }
+  // };
 
   return (
     <div className="navbar-container">
@@ -200,10 +196,26 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
           {TEXT_TO_IMAGE_TAB}
         </span>
         </div>
+        <div className="options-container-left">
+          <span
+            className={`option ${tab === TabType.EDIT_IMAGE ? "selected" : ""}`}
+            onClick={() => handleSelect(TabType.EDIT_IMAGE)}
+            tabIndex={4}
+            role="button"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelect(TabType.EDIT_IMAGE);
+              }
+            }}
+          >
+            {EDIT_IMAGE_TAB}
+          </span>
+        </div>
       </div>
 
-      <div className="navbar-right">
-        <button
+      <div className="navbar-right"> 
+        {/*<button
           className="refresh-balance-btn"
           onClick={handleRefreshBalance}
           disabled={isRefreshing}
@@ -216,8 +228,8 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
             fill="currentColor"
             className={isRefreshing ? 'spinning' : ''}
           />
-        </button>
-        <div 
+        </button>*/}
+        <div  
           ref={ref}
           className="hamburger-menu" 
           onClick={handleMenuClick}
@@ -235,10 +247,7 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
         </div>
         {gottenKey && showMenu && (
           <div className="hamburger-menu-hidden-content">
-            <div className="sale-section">
-              <span className="sale-text bold">Get 50% off</span>
-              <span className="sale-text "> - Ends soon!</span>
-            </div>
+            
             <div className="credits-section">
               <div className="credits-header">
                 <span className="credits-label">Credits</span>
@@ -254,7 +263,10 @@ const Navbar: React.FC<Props> = ({ gottenKey, tab, balance = 0 }) => {
               <button className="upgrade-plan-btn" onClick={() => window.open(PRICING, "_blank")}>
                 Upgrade plan
               </button>
-              <button className="buy-credits-btn" onClick={() => window.open(PRICING, "_blank")}>
+              <button
+                className={`buy-credits-btn${balance < 50 ? " buy-credits-btn--low-balance" : ""}`}
+                onClick={() => window.open(PRICING, "_blank")}
+              >
                 Buy credits
               </button>
             </div>

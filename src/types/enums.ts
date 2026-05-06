@@ -1,10 +1,11 @@
-export enum TabType { 
+export enum TabType {
   INTRO_PAGE = "Intro Page",
   WELCOME = "Welcome",
   TAB_REMOVE_BACKGROUND_INSTANTLY = "Remove Background Instantly",
   REMOVE_BACKGROUND = "Remove BG",
   TEXT_TO_IMAGE = "Generate image",
   UPSCALE = "Upscale",
+  EDIT_IMAGE = "Edit Image",
   ACCOUNT = "Account Balance",
   SUPPORT = "Support",
   SET_API_KEY = "Set API Key",
@@ -21,6 +22,9 @@ export enum BtnType {
   GENERATE_IMAGE_ACTIVE = "generate-image-active",
   GENERATE_IMAGE_NO_CREDITS = "generate-image-no-credits",
   GENERATE_IMAGE_DISABLED = "generate-image-disabled",
+  EDIT_IMAGE_ACTIVE = "edit-image-active",
+  EDIT_IMAGE_NO_CREDITS = "edit-image-no-credits",
+  EDIT_IMAGE_DISABLED = "edit-image-disabled",
   CONTINUE = "continue",
   CHANGE_KEY = "change-key",
   BUY_MORE = "buy-more",

@@ -4,6 +4,8 @@ import {
   WIDGET_WIDTH,
   TYPE_TAB,
   TAB_REMOVE_BACKGROUND,
+  TAB_EDIT_IMAGE,
+  TAB_GENERATE_IMAGE,
   TYPE_SET_KEY,
   TYPE_SET_BALANCE,
   WIDGET_HEIGHT_INTRO_PAGE,
@@ -18,12 +20,22 @@ const IntroController = async () => {
     routeCommand();
     return;
   }
+  const getInitialTab = () => {
+    switch (figma.command) {
+      case commands.COMMAND_REMOVEBACKGROUND:
+        return TAB_REMOVE_BACKGROUND;
+      case commands.COMMAND_GENERATE_IMAGE:
+        return TAB_GENERATE_IMAGE;
+      case commands.COMMAND_APPLY_IMAGE:
+        return TAB_EDIT_IMAGE;
+      default:
+        return UPSCALE_TAB;
+    }
+  };
+
   const postMsg = {
     type: TYPE_TAB,
-    payload:
-      figma.command === commands.COMMAND_REMOVEBACKGROUND
-        ? TAB_REMOVE_BACKGROUND
-        : UPSCALE_TAB,
+    payload: getInitialTab(),
   };
   
   figma.showUI(__html__, {

@@ -31,21 +31,19 @@ export const STYLE_OPTIONS = [
 ] as const;
 
 export const ASPECT_RATIO_OPTIONS = [
-  "Square",
-  "Portrait", 
-  "Landscape",
-  "Wide Screen",
-  "Story",
-  "Banner"
+  "1:1",
+  "3:4", 
+  "4:3",
+  "16:9",
+  "9:16",
 ] as const;
 
 export const ASPECT_RATIO_DIMENSIONS = {
-  "Square": { width: 1024, height: 1024 },      // 1:1
-  "Portrait": { width: 768, height: 1024 },     // 3:4
-  "Landscape": { width: 1024, height: 768 },    // 4:3
-  "Wide Screen": { width: 1280, height: 720 },  // 16:9
-  "Story": { width: 720, height: 1280 },        // 9:16
-  "Banner": { width: 1536, height: 512 }        // 3:1
+  "1:1": { width: 1024, height: 1024 },      // 1:1
+  "3:4": { width: 768, height: 1024 },     // 3:4
+  "4:3": { width: 1024, height: 768 },    // 4:3
+  "16:9": { width: 1280, height: 720 },  // 16:9
+  "9:16": { width: 720, height: 1280 },        // 9:16
 } as const;
 
 export const PRESET_TAGS = [
@@ -55,7 +53,7 @@ export const PRESET_TAGS = [
 ] as const;
 
 export const DEFAULT_STYLE = "Pop Art" as const;
-export const DEFAULT_ASPECT_RATIO = "Square" as const;
+export const DEFAULT_ASPECT_RATIO = "1:1" as const;
 export const DEFAULT_NEGATIVE_PROMPT = "" as const;
 export const IMAGE_COUNT_MIN = 1;
 export const IMAGE_COUNT_MAX = 10;
@@ -128,6 +126,38 @@ export const MODEL_DISPLAY_NAMES: Record<string, string> = {
 
 export const getModelDisplayName = (urn: string): string => {
   return MODEL_DISPLAY_NAMES[urn] || urn;
+};
+
+/** Shorter label in lists: text inside trailing "(...)" if present, else full display name. */
+export const getModelListTitle = (urn: string): string => {
+  const full = getModelDisplayName(urn);
+  const m = full.match(/\(([^)]+)\)\s*$/);
+  return m ? m[1].trim() : full;
+};
+
+export type GenerateImageModelMeta = {
+  credits: number;
+  newBadge?: boolean;
+  description?: string;
+};
+
+const MODEL_META_OVERRIDES: Partial<
+  Record<string, Partial<Pick<GenerateImageModelMeta, "credits" | "newBadge" | "description">>>
+> = {
+  "urn:air:fluxai:model:fluxai:flux-2-flex@1": { newBadge: true },
+  "urn:air:fluxai:model:fluxai:flux-2-pro@1": {
+    description: "Best for 4k and storyboarding.",
+  },
+  "urn:air:fluxai:model:fluxai:flux-2-max@1": { newBadge: true },
+};
+
+export const getGenerateImageModelMeta = (urn: string): GenerateImageModelMeta => {
+  const o = MODEL_META_OVERRIDES[urn];
+  return {
+    credits: o?.credits ?? 2,
+    newBadge: o?.newBadge,
+    description: o?.description,
+  };
 };
 
 export const DEFAULT_GENERATE_IMAGE_MODEL = GENERATE_IMAGE_MODEL_OPTIONS[0]; 

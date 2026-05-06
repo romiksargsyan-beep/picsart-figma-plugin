@@ -14,6 +14,21 @@
     letter-spacing: 0.16px;
     border-radius: 6px;
     box-sizing: border-box;
+
+    .btn-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 0 4px;
+
+    }
+
+    .btn-text {
+      min-width: 0;
+      text-align: center;
+    }
   }
 
   .remove-bg-active,
@@ -26,6 +41,9 @@
   .generate-image-active,
   .generate-image-no-credits,
   .generate-image-disabled,
+  .edit-image-active,
+  .edit-image-no-credits,
+  .edit-image-disabled,
   .submit-active,
   .submit-disabled,
   .new-key,
@@ -39,6 +57,9 @@
   .remove-bg-active, .remove-bg-no-credits {
     color: #ffffff;
     background-color: #520be5;
+    &:hover {
+      background-color: #3e07c5;
+    }
   }
   .remove-bg-active:hover, .remove-bg-no-credits:hover {
     background-color: #3e07c5;
@@ -46,8 +67,8 @@
 
   .remove-bg-disabled {
     color: #ffffff;
-    background-color: #b2b2b2;
-    border: 2px solid #b2b2b2;
+    background-color: #BFC1C2;
+    border: 2px solid #BFC1C2;
   }
   .remove-bg-disabled:hover {
     background-color: #9e9e9e;
@@ -71,12 +92,10 @@
 
   .upscale-disabled {
     color: #ffffff;
-    background: #5A00EE;
+    background: #520be5;
     opacity: 0.5;
   }
-  .upscale-disabled:hover {
-    background-color: #9e9e9e;
-  }
+
 
   .generate-image-active, .generate-image-no-credits {
     color: #ffffff;
@@ -91,14 +110,27 @@
     background-color: #520be5;
     opacity: 0.7;
   }
-  .generate-image-disabled:hover {
-    background-color: #9e9e9e;
+
+  .edit-image-active, .edit-image-no-credits {
+    color: #ffffff;
+    background-color: #520be5;
+  }
+  .edit-image-active:hover, .edit-image-no-credits:hover {
+    background-color: #3e07c5;
+  }
+  .edit-image-disabled {
+    color: #ffffff;
+    background-color: #520be5;
+    opacity: 0.7;
+  }
+  .edit-image-disabled:hover {
+    background-color: #3e07c5;
   }
 
   .submit-disabled {
     color: #ffffff;
-    background-color: #b2b2b2;
-    border: 2px solid #b2b2b2;
+    background-color: #BFC1C2;
+    border: 2px solid #BFC1C2;
   }
 
   .submit-active {
@@ -136,6 +168,16 @@
   .buy-more:hover, .add-credits:hover {
     background-color: #3e07c5;
   }
+
+  // .buy-credits-low-balance {
+  //   background-color: #BFC1C2 !important;
+  //   border-color: #BFC1C2 !important;
+  //   color: #ffffff !important;
+  // }
+
+  // .buy-credits-low-balance:hover {
+  //   background-color: #9e9e9e !important;
+  // }
 }
 
 .figma-dark {
@@ -151,6 +193,21 @@
     letter-spacing: 0.16px;
     border-radius: 6px;
     box-sizing: border-box;
+    
+    .btn-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 0 4px;
+      
+    }
+
+    .btn-text {
+      min-width: 0;
+      text-align: center;
+    }
   }
 
   .remove-bg-active,
@@ -163,6 +220,9 @@
   .generate-image-active,
   .generate-image-no-credits,
   .generate-image-disabled,
+  .edit-image-active,
+  .edit-image-no-credits,
+  .edit-image-disabled,
   .submit-active,
   .submit-disabled,
   .new-key,
@@ -176,6 +236,9 @@
   .remove-bg-active , .remove-bg-no-credits{
     color: #000000;
     background-color: #bd99f8;
+    &:hover {
+      color: white;
+    }
   }
   .remove-bg-active:hover, .remove-bg-no-credits:hover {
     background-color: #5a1f9e;
@@ -200,6 +263,9 @@
   .upscale-active, .upscale-no-credits {
     color: #000000;
     background-color: #bd99f8;
+    &:hover {
+      color: white;
+    }
   }
   .upscale-active:hover, .upscale-no-credits:hover {
     background-color: #5a1f9e;
@@ -216,6 +282,10 @@
   .generate-image-active, .generate-image-no-credits {
     color: #000000;
     background-color: #bd99f8;
+    &:hover {
+      color: white;
+    }
+    
   }
   .generate-image-active:hover, .generate-image-no-credits:hover {
     background-color: #5a1f9e;
@@ -228,6 +298,27 @@
     opacity: 0.7;
   }
   .generate-image-disabled:hover {
+    border-color: #3e3a3a;
+  }
+
+  .edit-image-active, .edit-image-no-credits {
+    color: #000000;
+    background-color: #bd99f8;
+    &:hover {
+      color: white;
+    }
+  }
+  .edit-image-active:hover, .edit-image-no-credits:hover {
+    background-color: #5a1f9e;
+  }
+
+  .edit-image-disabled {
+    color: #000000;
+    border: 2px solid #4a4646;
+    background-color: #BD99F8;
+    opacity: 0.7;
+  }
+  .edit-image-disabled:hover {
     border-color: #3e3a3a;
   }
 
